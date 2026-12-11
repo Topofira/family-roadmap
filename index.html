@@ -111,6 +111,24 @@ const PLAN = {
     {at:"19:10", kind:"sleep",   title:"In the crib for the night", note:"Drowsy but awake if we can. Bedtime moves earlier (as early as 6:45) on days the naps were short."},
     {at:"00:00", kind:"night",   title:"Night: one planned feed (Lois)", note:"Sam soothes first before midnight. Lois feeds after midnight, or once it's been about 4+ hours since he ate. The later the feed, the better. See the Night tab."}
   ],
+  // Sundays: church is 10:00 to 11:00 am (Planning Center). Leave room for the drive.
+  sunday: [
+    {at:"07:00", kind:"feed",    title:"Wake up + full milk feed", note:"Same start as any day."},
+    {at:"07:45", kind:"solids",  title:"Breakfast solids", note:"Keep it quick. Skip it if the morning is rushed."},
+    {at:"08:30", kind:"sleep",   title:"Nap 1, a little early", note:"Start it around 8:30 so it's done before you leave. A 30–45 min nap is fine today. If he isn't sleepy yet, let him nap in the car or the carrier instead."},
+    {at:"09:30", kind:"routine", title:"Get ready and head out", note:"Diaper bag: change of clothes, a feeding cover or bottle, a toy."},
+    {at:"10:00", kind:"routine", title:"Church (10:00–11:00)", note:"Arms or carrier. If he gets drowsy, let him sleep on you; a held nap at church counts. Step out if he fusses, that's normal at this age."},
+    {at:"10:45", kind:"feed",    title:"Milk feed", note:"Late in the service or right after, wherever is quiet. A smaller feed is fine; offer more at home."},
+    {at:"12:00", kind:"sleep",   title:"Nap 2", note:"In the car home or at home, held. If he slept at church, push this to about 2 hours after he woke."},
+    {at:"14:00", kind:"feed",    title:"Milk feed", note:"Back to the normal day from here."},
+    {at:"15:45", kind:"sleep",   title:"Nap 3 (short catnap)", note:"30–45 min. Have him up by 4:45."},
+    {at:"17:00", kind:"solids",  title:"Optional second solids", note:"Skip it if the day was busy."},
+    {at:"18:00", kind:"routine", title:"Start bedtime routine", note:"Sundays usually mean shorter naps, so bedtime comes about 15 minutes early."},
+    {at:"18:15", kind:"feed",    title:"Bedtime feed (Lois)", note:"Full feed before bath and book."},
+    {at:"18:35", kind:"routine", title:"Bath (or wipe-down), sleep sack, book, song", note:""},
+    {at:"18:55", kind:"sleep",   title:"Down for the night", note:"If the naps fell apart, 6:45 is fine."},
+    {at:"00:00", kind:"night",   title:"Night: one planned feed (Lois)", note:"Same as every night."}
+  ],
   // wake windows (minutes) for the "next sleep" helper: before nap1, nap2, nap3, bedtime
   windows:[120,135,135,135],
   napTargets:[60,75,35]
@@ -203,11 +221,13 @@ function napsToday(){
 let tab="today";
 const TAG={sleep:"Sleep",feed:"Feed",solids:"Solids",routine:"Routine",night:"Night"};
 
+function dayBlocks(){return new Date().getDay()===0?PLAN.sunday:PLAN.blocks}
+function blockRows(B,idx){return B.map((b,i)=>`<div class="row ${i===idx?"now":i<idx?"past":""}"><div class="t">${b.kind==="night"?"Night":fmtHM(b.at)}</div><div class="d"><span class="tag ${b.kind==="night"?"sleep":b.kind}">${TAG[b.kind]}</span>${esc(b.title)}${b.note?`<small>${esc(b.note)}</small>`:""}</div></div>`).join("")}
 function viewToday(){
-  const nm=nowMins();
-  let idx=-1; PLAN.blocks.forEach((b,i)=>{if(b.kind!=="night"&&minsOf(b.at)<=nm)idx=i});
-  if(nm<300||nm>=minsOf("19:10")) idx=PLAN.blocks.length-1;
-  const atNight=idx===PLAN.blocks.length-1; const nextB=atNight?PLAN.blocks[0]:PLAN.blocks[idx+1];
+  const nm=nowMins(), B=dayBlocks(), isSun=B===PLAN.sunday;
+  let idx=-1; B.forEach((b,i)=>{if(b.kind!=="night"&&minsOf(b.at)<=nm)idx=i});
+  if(nm<300||nm>=minsOf(B[B.length-2].at)) idx=B.length-1;
+  const atNight=idx===B.length-1; const nextB=atNight?B[0]:B[idx+1];
   // Adaptive "next sleep" from today's real wake times
   const st=sleepState(), naps=napsToday();
   let nextSleep="";
@@ -236,9 +256,9 @@ function viewToday(){
     <div class="grid2" style="margin-top:10px">${quickButtons(true)}</div>
   </div>
   <div class="card">
-    <h2>Target day</h2>
-    <p class="small muted">Built around a 7:00 wake. If he wakes earlier or later, shift by the same amount, and trust the "Up next" times above, which follow what we log.</p>
-    ${PLAN.blocks.map((b,i)=>`<div class="row ${i===idx?"now":i<idx?"past":""}"><div class="t">${b.kind==="night"?"Night":fmtHM(b.at)}</div><div class="d"><span class="tag ${b.kind==="night"?"sleep":b.kind}">${TAG[b.kind]}</span>${esc(b.title)}${b.note?`<small>${esc(b.note)}</small>`:""}</div></div>`).join("")}
+    <h2>${isSun?"Sunday plan":"Target day"}</h2>
+    <p class="small muted">${isSun?"Church is 10:00 to 11:00. Today is about getting through it calmly, not hitting every time. A messy Sunday is fine; Monday goes back to normal.":"Built around a 7:00 wake. If he wakes earlier or later, shift by the same amount, and trust the \"Up next\" times above, which follow what we log."}</p>
+    ${blockRows(B,idx)}
   </div>
   ${feedbackCard(false)}`;
 }
@@ -353,7 +373,19 @@ function viewPlan(){
   <p>Log what happens, even roughly, and leave notes. Claude reads the log and suggests changes, one at a time, about once a week, so we can tell what's working.</p>
   <p class="small muted">Plan ${esc(PLAN.version)}</p></div>
   <div class="card"><h2>Check with the pediatrician if</h2>
-  <ul class="tight"><li>He seems hungry all the time, or weight gain has been a concern.</li><li>Snoring, pauses in breathing, or very restless sleep.</li><li>Anything about his sleep or feeding worries you.</li></ul></div>`;
+  <ul class="tight"><li>He seems hungry all the time, or weight gain has been a concern.</li><li>Snoring, pauses in breathing, or very restless sleep.</li><li>Anything about his sleep or feeding worries you.</li></ul></div>
+  <div class="card"><h2>Sundays</h2><p class="small muted">Church is 10:00 to 11:00 am. The Today tab switches to this plan on Sundays. Nap 1 starts a bit early, and a nap in your arms at church is fine. Bedtime comes a little earlier.</p>${blockRows(PLAN.sunday,-1)}</div>
+  <div class="card"><h2>His stage: about 5 to 6 months</h2>
+  <p class="small muted">General guidance, not medical advice. The pediatrician knows him best, and his 6-month checkup is a good time to ask about any of this.</p>
+  <ul class="tight">
+    <li><strong>Sleep:</strong> 3 naps and 2 to 2½ hours awake between sleeps is typical. Short 30–45 minute naps are common and often lengthen around 6 to 7 months. Many babies this age still need one night feed, and that's okay.</li>
+    <li><strong>Rolling:</strong> always put him down on his back. Once he rolls both ways on his own, it's fine to let him stay how he ends up. Use a sleep sack, never a swaddle, once he's trying to roll.</li>
+    <li><strong>Solids:</strong> milk is still the main food. Iron-rich foods like iron-fortified oatmeal matter around 6 months. Keep offering peanut, and add other common allergens like egg one at a time. Smooth or mashed textures for now. No honey before 1, and no cow's milk as a drink before 1. A few sips of water from an open cup are fine from about 6 months.</li>
+    <li><strong>Teething:</strong> often starts between 4 and 7 months. Drooling and chewing are normal. A chilled (not frozen) teether helps. Ask the pediatrician before giving any pain reliever.</li>
+    <li><strong>Growing and playing:</strong> lots of floor time, tummy time, reaching for toys, and talking back and forth with his babbles. Reading and naming things out loud helps language.</li>
+    <li><strong>Sleep can wobble:</strong> new skills like rolling and sitting, teething and colds can cause a rough week. Keep the routine steady and it usually settles.</li>
+    <li><strong>Call the pediatrician</strong> for a fever, fewer wet diapers, unusual sleepiness, trouble breathing, or anything that worries you. Call 911 for an emergency.</li>
+  </ul></div>`;
 }
 
 function statusBanner(){
