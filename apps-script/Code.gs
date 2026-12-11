@@ -53,7 +53,7 @@ function doPost(e) {
     const sh = sheet_();
     if (body.action === 'append') {
       const existing = new Set(sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 1).getValues().map(r => String(r[0])));
-      const tz = Session.getScriptTimeZone();
+      const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
       const rows = (body.entries || []).slice(0, 200)
         .filter(x => x && x.id && !existing.has(String(x.id)))
         .map(x => {
