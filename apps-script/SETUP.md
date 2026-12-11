@@ -12,10 +12,10 @@ to suggest changes to the plan.
    Approve the Google permission prompt. Copy the URL ending in `/exec`.
 5. On the site, tap **Logging settings** at the bottom, paste the URL and passcode, pick your name.
 
-To set up Lois's phone in one tap, send her a link in this shape (fill in both parts):
+Easiest: on a phone that is already set up, open Logging settings and tap "Send Lois a setup link". Or build one by hand in this shape:
 
 ```
-<your site address>/#setup=<the /exec URL>|<the passcode>
+<your site address>/#setup=<the /exec URL>~<the passcode>
 ```
 
 "Anyone" only lets the site reach the script without a Google sign-in. Nothing can be read

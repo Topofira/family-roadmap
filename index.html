@@ -144,7 +144,15 @@ let cfg = Object.assign({url:"", key:"", who:""}, load(LS.cfg,{}));
 let entries = load(LS.entries,[]); // {id,t,type,detail,note,who,synced}
 
 // Let a setup link fill the settings in: index.html#setup=<url>|<key>
-(function(){const m=location.hash.match(/^#setup=([^|]+)\|(.+)$/);if(m){cfg.url=decodeURIComponent(m[1]);cfg.key=decodeURIComponent(m[2]);save(LS.cfg,cfg);history.replaceState(null,"",location.pathname);}})();
+// Messaging apps sometimes re-encode the link, so accept "|", "%7C" or "~" between the parts.
+let setupDone=false;
+(function(){const h=location.hash||""; if(!/^#setup[=:]/i.test(h))return;
+  const raw=h.replace(/^#setup[=:]/i,""); const m=raw.match(/^(.*?)(?:\||%7C|~|%7E)(.*)$/i); const parts=m?[m[1],m[2]]:[];
+  if(parts.length===2){const dec=x=>{try{return decodeURIComponent(decodeURIComponent(x))}catch(e){try{return decodeURIComponent(x)}catch(e2){return x}}};
+    const url=dec(parts[0]).trim(), key=dec(parts[1]).trim();
+    if(/^https:\/\//.test(url)&&key){cfg.url=url;cfg.key=key;save(LS.cfg,cfg);setupDone=true}}
+  history.replaceState(null,"",location.pathname);})();
+function setupLink(){return location.origin+location.pathname+"#setup="+encodeURIComponent(cfg.url)+"~"+encodeURIComponent(cfg.key)}
 
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2200)}
@@ -441,7 +449,7 @@ function openSettings(){
   <label>Family passcode</label><input id="s_key" value="${esc(cfg.key)}" autocomplete="off">
   ${whoField()}
   <div class="actions"><button data-close>Close</button><button class="go" id="s_save">Save</button></div>
-  ${cfg.url&&cfg.key?`<div class="actions"><button id="s_share">Send Lois a setup link</button></div><p class="small muted">Opening the link on her phone fills these settings in. It holds the passcode, so send it only to her.</p>`:""}
+  ${cfg.url&&cfg.key?`<div class="actions"><button id="s_share">Send Lois a setup link</button><button id="s_copy">Copy link</button></div><textarea id="s_link" readonly style="display:none;font-size:12px;height:70px"></textarea><p class="small muted">Opening the link on her phone fills these settings in. It holds the passcode, so send it only to her.</p>`:""}
   <p class="small muted" style="margin-top:14px">${entries.length} entries on this phone. <a href="#" id="s_export">Download them as a file</a></p>`);
   if(cfg.who) $('[data-chips="who"]').querySelector(`[data-v="${cfg.who}"]`)?.classList.add("on");
 }
@@ -463,16 +471,18 @@ document.addEventListener("click",ev=>{
   if(t.id==="openSettings"||t.hasAttribute("data-settings")){ev.preventDefault();openSettings();return}
   if(t.id==="s_save"){cfg.url=$("#s_url").value.trim();cfg.key=$("#s_key").value.trim();const v=chipValues();if(v.who)cfg.who=v.who;save(LS.cfg,cfg);closeSheet();toast("Saved");sync();pullRecent();render();return}
   if(t.id==="moreDays"){histDays+=14;render();return}
-  if(t.id==="s_share"){const link=location.origin+location.pathname+"#setup="+encodeURIComponent(cfg.url)+"|"+encodeURIComponent(cfg.key);
-    if(navigator.share){navigator.share({title:"Theodore's Day",text:"Tap to set up logging for Theodore:",url:link}).catch(()=>{})}
-    else if(navigator.clipboard){navigator.clipboard.writeText(link).then(()=>toast("Link copied"),()=>prompt("Copy this link",link))}
-    else prompt("Copy this link",link);return}
+  if(t.id==="s_share"){const link=setupLink(), copy=()=>{const box=$("#s_link");if(box){box.value=link;box.style.display="block";box.select()}
+      if(navigator.clipboard)navigator.clipboard.writeText(link).then(()=>toast("Link copied, paste it to Lois"),()=>toast("Copy the link below"));else toast("Copy the link below")};
+    if(navigator.share){navigator.share({text:"Tap this to set up Theodore's log on your phone: "+link}).catch(e=>{if(!e||e.name!=="AbortError")copy()})}
+    else copy();return}
+  if(t.id==="s_copy"){const box=$("#s_link");box.value=setupLink();box.style.display="block";box.select();if(navigator.clipboard)navigator.clipboard.writeText(box.value).then(()=>toast("Link copied"),()=>{});return}
   if(t.id==="s_export"){ev.preventDefault();const b=new Blob([JSON.stringify(entries,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="theodore-log.json";a.click();return}
 });
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 window.addEventListener("online",sync);
 setInterval(()=>{if(tab==="today"||tab==="night")render()},60000);
 render(); sync(); pullRecent();
+if(setupDone) toast("Logging is set up on this phone");
 </script>
 </body>
 </html>
