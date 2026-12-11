@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Theodore">
 <title>Theodore's Day</title>
+<meta name="claude:search" content="A family baby schedule and sleep log for a five-month-old. Shows the target day with naps and feeds, what is up next, a night-waking helper for feed-or-soothe decisions, and quick buttons to log sleep, feeds, solids and notes. Like a simple baby tracker app.">
 <style>
 :root{--bg:#f6f5f0;--card:#fff;--ink:#222;--muted:#6a6a63;--line:#deddd6;--accent:#345c4a;--soft:#e7eee9;--warn:#f4ead7;--night:#2d3a52;--nightsoft:#e6e9f1}
 *{box-sizing:border-box}
@@ -137,7 +138,8 @@ function addEntry(e){
 }
 function removeEntry(id){
   const e=entries.find(x=>x.id===id); if(!e)return;
-  if(!confirm("Remove this entry?"))return;
+  if(removeEntry.armed!==id){removeEntry.armed=id;toast("Tap × again to remove");setTimeout(()=>{if(removeEntry.armed===id)removeEntry.armed=null},3000);return}
+  removeEntry.armed=null;
   entries=entries.filter(x=>x.id!==id); save(LS.entries,entries);
   if(e.synced&&cfg.url) post({action:"delete",id}).catch(()=>{});
   render();
