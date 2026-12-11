@@ -109,7 +109,7 @@ const PLAN = {
     {at:"18:30", kind:"feed",    title:"Bedtime feed (Lois)", note:"Full feed BEFORE bath and book, while he's still awake enough to eat well. Lights low, no screens."},
     {at:"18:50", kind:"routine", title:"Bath (or wipe-down), sleep sack, book, song", note:""},
     {at:"19:10", kind:"sleep",   title:"In the crib for the night", note:"Drowsy but awake if we can. Bedtime moves earlier (as early as 6:45) on days the naps were short."},
-    {at:"00:00", kind:"night",   title:"Night: one planned feed (Sam)", note:"Soothe first before midnight. Feed after midnight, or when it's been about 4+ hours since he last ate. See the Night tab."}
+    {at:"00:00", kind:"night",   title:"Night: one planned feed (Lois)", note:"Sam soothes first before midnight. Lois feeds after midnight, or once it's been about 4+ hours since he ate. The later the feed, the better. See the Night tab."}
   ],
   // wake windows (minutes) for the "next sleep" helper: before nap1, nap2, nap3, bedtime
   windows:[120,135,135,135],
@@ -272,7 +272,7 @@ function viewNight(){
   </div>
   <div class="card"><h2>The night plan</h2>
   <ul class="tight">
-    <li><strong>Goal for now:</strong> one feed a night, ideally after midnight.</li>
+    <li><strong>Goal for now:</strong> one feed a night, ideally after midnight. Sam does the soothing, Lois does the feed.</li>
     <li><strong>Before midnight, or under ~4 hours since he ate:</strong> soothe first. Wait a minute or two (babies often fuss and resettle), then shush, pat, offer the pacifier, pick up and put back down when calm. Give it about 10 minutes.</li>
     <li><strong>Still upset after 10 minutes, or it's after midnight:</strong> feed. That's not failure. Keep it boring: dim light, no talking or play, diaper only if needed, back in the crib right after.</li>
     <li><strong>After the one feed:</strong> soothe the same way for later wakes. If he's truly hungry, feed him. We're nudging, not withholding.</li>
@@ -312,7 +312,7 @@ function viewPlan(){
   return `<div class="card"><h2>Why this plan</h2>
   <p>Theodore is just over 5 months. Most babies this age do best with <strong>3 naps</strong> and about <strong>2 to 2¼ hours awake</strong> between sleeps. Short naps and a long stretch awake before bed can leave a baby overtired, which tends to mean more night waking and early mornings.</p>
   <ul class="tight">
-    <li><strong>Bedtime feed moves earlier and before the bath,</strong> so he's awake enough to take a full feed instead of a sleepy snack. That's the main lever for pushing the night feed later.</li>
+    <li><strong>Feed first, then bath and book.</strong> We'd been doing bath, book, then feed, so he was often too sleepy to eat much and fell asleep feeding. Feeding first, while he's still alert, means a fuller feed and practice falling asleep in the crib. That's the main lever for pushing the night feed later.</li>
     <li><strong>Bedtime is 7:00–7:15</strong>, earlier on short-nap days.</li>
     <li><strong>The night feed moves past midnight</strong> by soothing first earlier in the night, never by leaving him to cry.</li>
     <li><strong>Short naps get 10 minutes</strong> of resettling before we call them done. Naps often lengthen on their own around 5–6 months.</li>
