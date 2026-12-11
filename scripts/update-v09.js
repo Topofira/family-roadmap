@@ -1,5 +1,5 @@
 const fs=require('fs');
-const p='index.html'; let s=fs.readFileSync(p,'utf8');
+const p='roadmap.html'; let s=fs.readFileSync(p,'utf8');
 if(s.includes('const mediaTiers=')){console.log('Media tiers already installed');process.exit(0)}
 s=s.replaceAll('Draft 0.8','Draft 0.9').replaceAll('DRAFT 0.8','DRAFT 0.9');
 const marker='const principles=[';

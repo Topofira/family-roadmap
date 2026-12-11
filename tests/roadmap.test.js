@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const html=fs.readFileSync('index.html','utf8');
+const html=fs.readFileSync('roadmap.html','utf8');
 function extract(name,next){const m=html.match(new RegExp(`const ${name}=([\\s\\S]*?);\\nconst ${next}=`));assert(m,`Could not extract ${name}`);return vm.runInNewContext('('+m[1]+')')}
 const ages=extract('ages','domains'),domains=extract('domains','mediaGuide'),mediaGuide=extract('mediaGuide','mediaTiers'),mediaTiers=extract('mediaTiers','toyGuide'),toyGuide=extract('toyGuide','toyPrinciples'),toyPrinciples=extract('toyPrinciples','principles'),principles=extract('principles','items'),items=extract('items','readiness');const rm=html.match(/const readiness=([\s\S]*?);\nlet tab=/);assert(rm);const readiness=vm.runInNewContext('('+rm[1]+')');
 assert.deepStrictEqual(Array.from(ages),['0–1','1–3','3–5','5–8','8–12','12–15','15–18']);assert.equal(domains.length,13);assert(principles.length>=15);assert(items.filter(x=>x[0]==='0–1').every(x=>x[3]==='Agreed'));

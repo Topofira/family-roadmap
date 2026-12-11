@@ -1,569 +1,407 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Family Development Roadmap — Draft 0.15</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#345c4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Theodore">
+<title>Theodore's Day</title>
+<meta name="claude:search" content="A family baby schedule and sleep log for a five-month-old. Shows the target day with naps and feeds, what is up next, a night-waking helper for feed-or-soothe decisions, and quick buttons to log sleep, feeds, solids and notes. Like a simple baby tracker app.">
 <style>
-:root{--bg:#f6f5f0;--card:#fff;--ink:#222;--muted:#6a6a63;--line:#deddd6;--accent:#345c4a;--soft:#e7eee9;--warn:#f4ead7}
-*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
-header{padding:28px 20px 18px;max-width:1100px;margin:auto} h1{margin:0 0 7px;font-size:clamp(28px,5vw,48px);line-height:1}
-.sub{color:var(--muted);max-width:780px;line-height:1.5}.pill{display:inline-block;padding:4px 9px;border:1px solid var(--line);border-radius:999px;font-size:12px;margin:2px}
-nav{position:sticky;top:0;background:rgba(246,245,240,.95);backdrop-filter:blur(8px);border-block:1px solid var(--line);z-index:2}
-nav .wrap{max-width:1100px;margin:auto;display:flex;gap:6px;padding:8px 20px;overflow:auto}
-button,select,input{font:inherit} button{border:1px solid var(--line);background:var(--card);padding:9px 12px;border-radius:9px;cursor:pointer;white-space:nowrap}
-button.active{background:var(--accent);color:white;border-color:var(--accent)}
-main{max-width:1100px;margin:auto;padding:20px}.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-select,input{border:1px solid var(--line);border-radius:9px;background:white;padding:9px 11px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 8px #00000008}
-.card h3{margin:4px 0 8px}.card p{line-height:1.5;margin:7px 0}.meta{font-size:12px;color:var(--muted);margin-bottom:7px}
-.section{margin:26px 0}.section h2{font-size:23px;margin-bottom:11px}.now{border-top:4px solid var(--accent)}.soon{border-top:4px solid #9a7a3e}.later{border-top:4px solid #777}
-.readiness{background:var(--soft)} .discuss{background:var(--warn)}
-details{margin:8px 0} summary{cursor:pointer;font-weight:650}.principle{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.5}
-.empty{padding:35px;text-align:center;color:var(--muted)}
-footer{max-width:1100px;margin:30px auto;padding:20px;color:var(--muted);font-size:13px}
-@media(max-width:600px){header{padding-top:20px}.controls>*{flex:1 1 100%}}
-</style></head>
+:root{--bg:#f6f5f0;--card:#fff;--ink:#222;--muted:#6a6a63;--line:#deddd6;--accent:#345c4a;--soft:#e7eee9;--warn:#f4ead7;--night:#2d3a52;--nightsoft:#e6e9f1}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;-webkit-text-size-adjust:100%}
+header{padding:20px 18px 10px;max-width:760px;margin:auto}
+h1{margin:0;font-size:clamp(26px,7vw,40px);line-height:1.05}
+.sub{color:var(--muted);margin:6px 0 0;line-height:1.45;font-size:15px}
+nav{position:sticky;top:0;z-index:5;background:rgba(246,245,240,.96);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+nav .wrap{max-width:760px;margin:auto;display:flex;gap:6px;padding:8px 14px;overflow-x:auto}
+nav button,nav a{flex:0 0 auto;border:1px solid var(--line);background:var(--card);padding:9px 13px;border-radius:999px;font:inherit;font-size:15px;color:inherit;text-decoration:none;cursor:pointer}
+nav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:760px;margin:auto;padding:14px 14px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin:0 0 12px;box-shadow:0 2px 8px #00000008}
+.card h2{margin:0 0 6px;font-size:19px}.card h3{margin:0 0 4px;font-size:16px}
+.card p{margin:6px 0;line-height:1.5}
+.muted{color:var(--muted)}.small{font-size:13px}
+.next{border-top:4px solid var(--accent)}
+.big{font-size:28px;font-weight:700;margin:2px 0}
+.row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:0 0 74px;font-variant-numeric:tabular-nums;font-weight:650}
+.row .d{flex:1;line-height:1.4}.row .d small{display:block;color:var(--muted);margin-top:2px}
+.row.now{background:var(--soft);margin:0 -15px;padding:10px 15px;border-radius:10px;border-bottom-color:transparent}
+.row.past .t,.row.past .d{opacity:.55}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.tag.sleep{background:var(--nightsoft);color:var(--night)}.tag.feed{background:var(--soft);color:var(--accent)}.tag.solids{background:var(--warn);color:#7a5a1e}.tag.routine{background:#efefea;color:#555}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.logbtn{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px 10px;font:inherit;font-size:16px;font-weight:650;cursor:pointer;color:inherit;min-height:64px}
+.logbtn span{display:block;font-size:22px;margin-bottom:3px}
+.logbtn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.logbtn.nightb{background:var(--night);color:#fff;border-color:var(--night)}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:#fff;color:inherit}
+textarea{min-height:90px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:15px;cursor:pointer}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.actions{display:flex;gap:8px;margin-top:14px}
+.actions button{flex:1;border-radius:11px;padding:12px;font:inherit;font-size:16px;font-weight:650;border:1px solid var(--line);background:#fff;cursor:pointer;color:inherit}
+.actions .go{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sheet{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.open{display:flex}
+.sheet .panel{background:var(--bg);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+.status{font-size:13px;padding:8px 11px;border-radius:10px;margin-bottom:12px}
+.status.ok{background:var(--soft);color:var(--accent)}.status.warn{background:var(--warn);color:#7a5a1e}
+.nightcard{background:var(--night);color:#eef1f7;border-color:var(--night)}
+.nightcard .muted{color:#c3cad8}
+.answer{margin-top:10px;padding:12px;border-radius:12px;background:#ffffff14;line-height:1.5}
+ul.tight{margin:6px 0;padding-left:20px;line-height:1.5}
+.entry{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.entry .t{flex:0 0 64px;font-variant-numeric:tabular-nums;font-weight:650}
+.entry .d{flex:1;line-height:1.4}
+.entry .x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px}
+.dayhead{font-weight:700;margin:14px 0 2px}
+footer{max-width:760px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font-size:12px;line-height:1.5}
+</style>
+</head>
 <body>
-<noscript><div style="max-width:1000px;margin:18px auto;padding:14px;background:#fff3cd;border:1px solid #d7b85b;border-radius:10px">This file viewer has JavaScript disabled. Open this HTML file in Safari or Chrome to use the roadmap.</div></noscript>
 <header>
-<span class="pill">DRAFT 0.15</span>
-<h1>Family Development Roadmap</h1>
-<p class="sub">A planning tool, not a childhood optimization engine. Age establishes a default; the actual child modifies readiness; parents choose the implementation.</p>
+  <h1>Theodore's Day</h1>
+  <p class="sub">Our gentle plan for 5–6 months, aimed first at <strong>one night feed</strong>. A starting point to adjust as we learn him, not medical advice.</p>
 </header>
-<nav><div class="wrap" id="tabs"></div></nav>
-<main>
-<div class="controls">
-<label id="ageControl">Age band <select id="age"></select></label>
-<label id="domainControl">Domain <select id="domain"></select></label>
-<input id="search" placeholder="Search roadmap…">
-</div>
-<div id="content"></div>
-</main>
-<footer>Draft 0.15 • Strong defaults, weak rigidity • Future Mom, Dad, actual child, and actual circumstances all get a vote.</footer>
+<nav><div class="wrap" id="tabs">
+  <button data-tab="today" class="active">Today</button>
+  <button data-tab="log">Log</button>
+  <button data-tab="night">Night</button>
+  <button data-tab="history">History</button>
+  <button data-tab="plan">The plan</button>
+  <a href="roadmap.html">Family roadmap</a>
+</div></nav>
+<main id="app"></main>
+<footer>
+  This plan follows mainstream guidance: back to sleep, on a firm flat surface with nothing else in the crib, in our room but not in our bed. Talk to the pediatrician about feeding amounts, weight gain, or anything that worries you.
+  <br><a href="#" id="openSettings" style="color:inherit">Logging settings</a>
+</footer>
+
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+
 <script>
-const ages=["0–1","1–3","3–5","5–8","8–12","12–15","15–18"];
-const domains=["Sleep & rhythm","Food & cooking","Self-care & chores","Money","Play & independence","Physical","Learning","Chinese","Faith","Social & emotional","Media","Technology","Family & community"];
-const mediaGuide={
-"0–1":{
-"Read aloud":[["Great now","Board books, nursery rhymes, picture books, family photo books — repetition is a feature."],["Stretch together","Longer picture books when attention happens naturally; no need to finish."],["Save for later","Chapter-book progression is irrelevant; language and closeness are the point."]],
-"Games":[["Great now","People games: peekaboo, songs, imitation, floor play."],["Stretch together","Watching family members play briefly is just family life, not a developmental goal."],["Save for later","No need for apps or video games as infant enrichment."]],
-"Shows":[["Great now","Video calls with family are useful because the relationship is the point."],["Stretch together","Occasional shared family-screen moments need not be treated as a crisis."],["Save for later","Routine entertainment viewing is unnecessary in infancy."]],
-"Movies":[["Great now","Not needed."],["Stretch together","Being present while the family watches something is different from programming a movie for the baby."],["Save for later","Family movie culture can wait."]]},
-"1–3":{
-"Read aloud":[["Great now","Picture books with strong language, rhythm and reread value; begin longer stories as attention grows."],["Stretch together","Winnie-the-Pooh and other episodic read-alouds can work surprisingly early with a child who enjoys listening."],["Save for later","Do not make chapter books a badge of advancement; pictures and repetition remain excellent."]],
-"Games":[["Great now","Physical, pretend and simple tabletop play remain the main event."],["Stretch together","Around the upper end, very simple point-and-click or parent-driven games can be shared occasionally."],["Save for later","Independent app use and personal gaming devices."]],
-"Shows":[["Great now","Short, calm, curated shared shows such as Mister Rogers, Sesame Street, Daniel Tiger or Bluey as family chooses."],["Stretch together","A familiar movie or longer program with a parent if attention and temperament fit."],["Save for later","Algorithmic feeds, autoplay habits and unsupervised browsing."]],
-"Movies":[["Great now","At the upper end, gentle shared movies can begin."],["Stretch together","Ponyo or My Neighbor Totoro around 2.5–3 for a child comfortable with feature length and mild tension."],["Save for later","Intensity should track emotional readiness, not ability to sit still."]]},
-"3–5":{
-"Read aloud":[["Great now","Rich picture books plus sustained read-alouds; Winnie-the-Pooh and early chapter books can become staples."],["Stretch together","Narnia can begin toward the upper end for an interested listener, with Dad carrying vocabulary and context."],["Save for later","Independent reading level should not cap what the family reads aloud."]],
-"Games":[["Great now","Putt-Putt, Freddi Fish and similar point-and-click adventures; Mario Kart with assists and simple co-op toward the upper end."],["Stretch together","Pajama Sam, Yoshi's Crafted World and other forgiving games with a parent."],["Save for later","Difficulty for difficulty's sake; frustration tolerance matters more than gamer credentials."]],
-"Shows":[["Great now","Bluey, Mister Rogers, Daniel Tiger, Sesame Street, Numberblocks and other intentionally chosen family viewing."],["Stretch together","Wild Kratts or Magic School Bus when comprehension and interest fit."],["Save for later","Personal feeds and endless short-form video."]],
-"Movies":[["Great now","Ponyo, Totoro and similarly gentle family films."],["Stretch together","Kiki's Delivery Service, The Cat Returns or Arrietty depending on attention and sensitivity."],["Save for later","More frightening Ghibli or action-heavy movies simply because other kids have seen them."]]},
-"5–8":{
-"Read aloud":[["Great now","Keep sophisticated parent read-alouds even as independent reading takes off: Narnia, The Hobbit and other family novels as interest fits."],["Stretch together","Books above independent reading level are often exactly what read-aloud is for; discuss difficult themes as they arise."],["Save for later","Do not equate decoding ability with emotional readiness for every older book."]],
-"Games":[["Great now","Yoshi, Kirby, LEGO games, Mario Kart, Mario Wonder and other forgiving family/co-op games."],["Stretch together","Mario Odyssey, Captain Toad, Minecraft Creative, Pokémon or simple RPGs when reading, motor skill and frustration tolerance fit."],["Save for later","Online social ecosystems and monetized/algorithmic game loops do not need to arrive with gaming competence."]],
-"Shows":[["Great now","Wild Kratts, Magic School Bus, Hilda and other high-quality chosen series; shared viewing remains valuable."],["Stretch together","Avatar or Pokémon depending on intensity, comprehension and family interest."],["Save for later","Unrestricted YouTube or individualized recommendation feeds."]],
-"Movies":[["Great now","Kiki, Arrietty, Castle in the Sky and a growing range of family films."],["Stretch together","Spirited Away, Nausicaä or Howl when the child handles tension and ambiguity well."],["Save for later","Age ratings are inputs, not dares; emotional readiness still matters."]]},
-"8–12":{
-"Read aloud":[["Great now","Family read-aloud remains worthwhile even for excellent independent readers; increasingly complex fantasy, history, biography and classics can enter."],["Stretch together","Use shared reading for books whose ideas outrun independent comprehension, not just books the child cannot decode."],["Save for later","There is no developmental prize for ending read-aloud because the child can read alone."]],
-"Games":[["Great now","Zelda, Minecraft Survival, harder Mario, Pokémon and increasingly substantial RPG/adventure games as interests emerge."],["Stretch together","More complex strategy or story-heavy games when systems, reading and themes fit; co-play can bridge difficulty."],["Save for later","Independent online communities require separate internet/judgment readiness."]],
-"Shows":[["Great now","Broader family series and documentaries; selection can increasingly involve the child's taste."],["Stretch together","Older-skewing animation or serialized stories with discussion where themes are complex."],["Save for later","Algorithmic independence should not automatically follow content maturity."]],
-"Movies":[["Great now","Spirited Away, Nausicaä, Howl and broader family/adventure films as temperament fits."],["Stretch together","More intense PG/PG-13 material can be a together decision based on the actual child."],["Save for later","Princess Mononoke and other substantially violent/mature works until themes and intensity fit."]]},
-"12–15":{
-"Read aloud":[["Great now","Shared books become optional family culture rather than instruction; recommendations and discussion matter more."],["Stretch together","Read the same novel separately and discuss it, or keep an occasional family read-aloud if everyone enjoys it."],["Save for later","Do not force childhood formats merely to preserve tradition."]],
-"Games":[["Great now","Broader genres and deeper independent play; family couch multiplayer can remain part of family culture."],["Stretch together","Online play expands with demonstrated judgment, communication habits and family rules."],["Save for later","A mature game rating or peer access is not itself evidence of readiness."]],
-"Shows":[["Great now","Increasingly self-chosen shows within family content boundaries; discuss rather than micromanage taste."],["Stretch together","More mature themes can be handled together when useful."],["Save for later","Private algorithmic feeds deserve a separate decision from ordinary TV maturity."]],
-"Movies":[["Great now","Most mainstream family and teen films become ordinary choices."],["Stretch together","More mature films can be evaluated by violence, sexuality, themes and the actual teen rather than a single age cutoff."],["Save for later","Some adult material can simply remain adult material."]]},
-"15–18":{
-"Read aloud":[["Great now","Books are increasingly the teen's domain; family recommendations, shared favorites and discussion can continue naturally."],["Stretch together","Treat sophisticated literature as something to engage, not a maturity trophy."],["Save for later","Very little needs an age roadmap now; judgment and values dominate."]],
-"Games":[["Great now","Near-adult autonomy in game choice, time management and communities, subject to household expectations."],["Stretch together","Use remaining restrictions to teach the reasoning that will replace them."],["Save for later","Anything still restricted should have an intelligible reason and an exit path."]],
-"Shows":[["Great now","Near-adult media choice with family conversation and ordinary household norms."],["Stretch together","Talk about algorithms, persuasion, pornography, misinformation and attention as adult digital-life issues."],["Save for later","Surveillance should not substitute for judgment development."]],
-"Movies":[["Great now","Near-adult choice; shared family movie culture can continue because it is enjoyable, not because Dad is curating childhood."],["Stretch together","Use genuinely difficult films as opportunities for conversation when wanted."],["Save for later","The roadmap should now be fading into personal judgment."]]}}
-;
-const mediaTiers=[
-["S","Encourage","Activities we would actively like childhood to contain often: relationship, creativity, agency, sustained attention or real-world engagement.","Reading together; parent read-alouds; couch co-op with Dad/siblings; Minecraft Creative/building; creating art/music/stories; making things; family board games; media that becomes shared family culture."],
-["A","Good","Genuinely worthwhile leisure. No need to justify it as educational; it tends to involve mastery, thought, story, exploration or quality shared experience.","Independent reading; Zelda; strategy games; puzzle games; Metroid; Mario platformers; Pokémon; story-rich RPGs; excellent family films such as Ghibli; thoughtful documentaries and selected shows."],
-["B","Fine","Ordinary entertainment. Enjoyable and not concerning in a healthy mix, but we do not need to manufacture more of it.","Mario Kart or Smash played casually/solo; straightforward action games; silly movies; ordinary TV; non-manipulative casual/mobile games; intentional YouTube videos chosen for a reason."],
-["C","Limit","Can be fine in moderation, but often displaces richer activities or contains design patterns that make stopping harder.","Lots of passive viewing; repetitive low-quality kids media; grind-heavy live-service games; autoplay-heavy video; habitual background screens; watching other people play games for long stretches instead of playing/creating."],
-["D","Discourage","The product is substantially optimized around capturing attention, compulsion, FOMO or monetization rather than providing a bounded experience.","Algorithmic short-form feeds; endless content sludge; manipulative free-to-play loops; child-targeted gacha/FOMO systems; habitual doomscrolling; personalized feeds designed to keep going indefinitely."],
-["F","Avoid","Meaningfully harmful, exploitative or developmentally inappropriate rather than merely low-value entertainment.","Pornographic/explicit sexual material; real-money gambling; predatory online spaces; seriously age-inappropriate graphic content; exploitative monetization involving real gambling-like stakes."]
-];
-const toyGuide={
-"0–1":[["Great staples","Rattles, teethers, mirrors, textured objects, stacking cups, balls and safe household objects for grasping and cause/effect."],["Nice additions","Simple push/pull or cause-and-effect toys; a few comforting plush toys."],["Mostly unnecessary","Large collections, flashy electronic toys and products marketed as required developmental stimulation."]],
-"1–3":[["Great staples","Blocks/Duplo, balls, vehicles, dolls or plush, simple pretend props, shape sorters, puzzles and crayons."],["Nice additions","Play kitchen, train sets, dress-up pieces and beloved character toys that invite imitation and stories."],["Mostly unnecessary","Huge toy inventories or button-press toys that mostly perform while the child watches."]],
-"3–5":[["Great staples","Duplo/Lego, blocks, Magna-Tiles or similar construction, figures/dolls/plush, dress-up, art supplies, vehicles and pretend-play props."],["Nice additions","Playsets, puzzles, simple board games and occasional novelty or electronic toys the child genuinely enjoys."],["Mostly unnecessary","Constant new toys, narrow single-purpose products and collecting systems where acquiring more crowds out actual play."]],
-"5–8":[["Great staples","Lego/construction, art and making supplies, board/card games, figures and imaginative play, outdoor/movement gear and puzzles."],["Nice additions","Science/building kits, character collections, Pokémon cards or similar collecting/trading hobbies when they lead to play, sorting, trading or strategy."],["Mostly unnecessary","Mystery products bought mainly for repeated reveals, excessive branded playsets and novelty churn."]],
-"8–12":[["Great staples","Construction sets, strategy/board games, models, art/music supplies, hobby equipment, maker/electronics kits and things that support sustained projects."],["Nice additions","Collectibles and trading cards, including randomized packs, when spending is bounded and the collection supports social play, strategy or genuine interest."],["Mostly unnecessary","Acquisition-first collectible ecosystems driven by scarcity, FOMO or constant purchasing rather than using the collection."]],
-"12–15":[["Great staples","Let toys become hobbies: models, games, maker tools, instruments, art supplies, sports gear, collections and creative equipment."],["Nice additions","Novelty, collectibles and fandom merchandise that fit the teen's real interests and budget."],["Mostly unnecessary","Parents curating a developmental toy program for a teenager; manipulative spending loops remain worth resisting."]],
-"15–18":[["Great staples","No need to distinguish toys from hobbies. Games, Lego, models, art, tools, collectibles and playful interests can remain worthwhile at any age."],["Nice additions","Whatever is genuinely enjoyed, affordable and compatible with adult responsibilities."],["Mostly unnecessary","The idea that mature people must stop playing; the concern is compulsive acquisition or displacement, not whether an object counts as a toy."]]
+// ===================== The schedule =====================
+// Times are a target for a 7:00 wake. "win" = minutes awake before that sleep.
+// Edit this block to change the plan; everything else adapts.
+const PLAN = {
+  version: "v1 · Dec 2026",
+  wake: "07:00",
+  blocks: [
+    {at:"07:00", kind:"feed",    title:"Wake up + full milk feed", note:"Open the curtains, bright light, say good morning. Treat anything before 6:00 as night."},
+    {at:"07:45", kind:"solids",  title:"Breakfast solids", note:"Yogurt or stage 1 oatmeal (peanut powder mixed in is great, keep offering it regularly). Milk stays the main food."},
+    {at:"09:00", kind:"sleep",   title:"Nap 1", note:"About 2 hours after waking. Aim for 45–90 min. If he wakes at 30 min, give 10 min of calm resettling in the crib before calling it."},
+    {at:"10:30", kind:"feed",    title:"Milk feed", note:"Full feed, ideally somewhere quiet so he actually finishes."},
+    {at:"12:30", kind:"sleep",   title:"Nap 2", note:"About 2 to 2¼ hours after nap 1 ends. Same 10-minute resettle if it's short."},
+    {at:"14:00", kind:"feed",    title:"Milk feed", note:""},
+    {at:"16:00", kind:"sleep",   title:"Nap 3 (short catnap)", note:"30–45 min is plenty. Stroller or carrier is fine. Have him up by 5:00 so bedtime works."},
+    {at:"17:00", kind:"solids",  title:"Optional second solids", note:"Only if he's into it. Skip on busy days."},
+    {at:"18:15", kind:"routine", title:"Start bedtime routine", note:"Same order every night so he learns the cue."},
+    {at:"18:30", kind:"feed",    title:"Bedtime feed (Lois)", note:"Full feed BEFORE bath and book, while he's still awake enough to eat well. Lights low, no screens."},
+    {at:"18:50", kind:"routine", title:"Bath (or wipe-down), sleep sack, book, song", note:""},
+    {at:"19:10", kind:"sleep",   title:"In the crib for the night", note:"Drowsy but awake if we can. Bedtime moves earlier (as early as 6:45) on days the naps were short."},
+    {at:"00:00", kind:"night",   title:"Night: one planned feed (Sam)", note:"Soothe first before midnight. Feed after midnight, or when it's been about 4+ hours since he last ate. See the Night tab."}
+  ],
+  // wake windows (minutes) for the "next sleep" helper: before nap1, nap2, nap3, bedtime
+  windows:[120,135,135,135],
+  napTargets:[60,75,35]
 };
-const toyPrinciples=[
-["More play inside the child","Prefer toys that invite building, imagining, moving, making, solving or social play over toys whose main function is performing for the child."],
-["Open-ended is a strong default, not a purity test","Duplo/Lego, blocks, art materials and pretend props are unusually reusable. A ridiculous electronic dinosaur can also be excellent fun."],
-["Figures and plush are real play tools","Pokémon plush, dolls, animals, action figures and vehicles can support stories, roles, language and attachment. They are worthwhile without being required."],
-["Educational marketing is not the metric","Sustained self-directed play with Lego, cardboard, figures or a ball may be more valuable than a product sold as educational."],
-["Collecting can be healthy","Cards, figures and mystery items can involve sorting, trading, strategy, social connection and simple delight. Randomness alone does not make a toy harmful."],
-["Watch the acquisition loop","Move downward when opening/buying becomes the main activity, especially with engineered scarcity, FOMO, repeated randomized spending or pressure to complete a collection."],
-["Fewer, better, accessible","Keep useful favorites available, rotate excess if helpful, and periodically donate or sell outgrown toys without turning minimalism into a family ideology."],
-["Ownership grows with age","Toy cleanup starts as participation, becomes a real responsibility, and later connects naturally to allowance, selling, donating and caring for possessions."]
-];
-const principles=[
-["Childhood is a gradual transfer of responsibility","Parent does → child participates → helps → does with supervision → owns → parent advises."],
-["Build competence, not dependence","The endpoint is a capable adult, not an exceptionally well-managed child."],
-["Strong defaults, weak rigidity","Healthy rhythms matter; so does being able to bend them and return."],
-["Protect unstructured childhood","Boredom, free play, siblings, books, building, outdoors and invented games are not empty space."],
-["Real life is educational","Cook, travel, host, worship, shop, navigate, lose games and do actual work before inventing simulations."],
-["Relationships matter more than programs","Family, grandparents, siblings, friends and church carry development that curricula cannot replace."],
-["Shared family culture before individualized consumption","Meals, read-alouds, couch multiplayer, movies, church, trips and cooking together."],
-["Freedom follows demonstrated competence","Age matters, but judgment, reliability and consequences of failure matter too."],
-["Ordinary failure is useful; dangerous failure isn't","Allow manageable risk and mistakes while controlling genuine hazards."],
-["Feelings matter; they don't govern everything","Parent regulation → co-regulation → self-regulation."],
-["Don't turn childhood into a reward economy","Separate allowance, chores, temporary incentives, paid extra work and celebrations."],
-["Exposure first; specialization later","Offer a broad buffet, then support depth when genuine interests emerge."],
-["Equal doesn't mean identical","Different children can fairly have different help, freedoms, activities and expectations."],
-["Actual child overrides roadmap","Temperament, needs, abilities and circumstances modify implementation."],
-["Delay decisions when the information doesn't exist yet","Future parents and the future child should decide future-specific questions."]
-];
-const items=[
-["0–1","Sleep & rhythm","Core","Agreed","now","Safe sleep, adequate total sleep, and a repeatable but flexible family rhythm.","Parents regulate nearly everything; exact sleep-training method is a later family choice."],
-["0–1","Food & cooking","Core","Agreed","now","Milk feeding first; around developmental readiness, begin varied solids, textures and family flavors.","Exposure matters more than elaborate baby cuisine."],
-["0–1","Physical","Core","Agreed","now","Floor time, tummy time, reaching, rolling, crawling and ordinary movement.","No toddler exercise program required."],
-["0–1","Learning","Core","Agreed","now","Talk, respond, sing, read, name things and let him explore normal life.","Language and exploration are the academics."],
-["0–1","Chinese","High value","Agreed","now","Make Chinese a normal relationship language through parents, grandparents, songs and books.","People first; lessons later."],
-["0–1","Faith","High value","Agreed","now","Church, prayer, songs, Scripture around him and being known by the congregation.","No formal devotional pressure."],
-["0–1","Play & independence","High value","Agreed","now","Interact warmly while also letting a content baby look, grab, babble and occupy himself.","Constant entertainment is not required."],
-["0–1","Media","Optional","Agreed","later","Little ordinary entertainment screen need; video calls are different.","Family media can begin later without rushing personal screens."],
-["1–3","Sleep & rhythm","Core","Proposed","now","Move toward a stable night rhythm and usually one nap by the later toddler years, while keeping routine flexible.","Parents still own the schedule; the child increasingly recognizes and participates in it."],
-["1–3","Learning","Core","Proposed","now","Build language, curiosity and concepts through conversation, books, errands, nature, pretend play and ordinary life.","No curriculum is needed; answer questions and let interests repeat."],
-["1–3","Money","Optional","Proposed","later","Let money be visible in ordinary family life without creating an allowance program yet.","Shopping and paying are real-life exposure; personal money management can wait."],
-["1–3","Faith","High value","Proposed","now","Keep faith embedded in ordinary family life: church, simple Bible stories, songs, tiny prayers and Christian vocabulary.","Participation matters more than recitation or measurable understanding."],
-["1–3","Media","Optional","Proposed","now","If using entertainment media, choose it intentionally and usually share it: books first, calm shows and simple family games as desired.","No need for personal devices, feeds or independent screen habits."],
-["1–3","Technology","Optional","Proposed","later","Treat technology as household equipment the child sometimes encounters, not a skill domain to accelerate.","Video calls can serve relationships; adults operate devices."],
-["1–3","Family & community","High value","Proposed","now","Participate in normal family, church, hospitality, errands, grandparents and community rhythms.","Belonging comes from being included, not from toddler programming."],
-["1–3","Food & cooking","Core","Proposed","now","Move toward ordinary family food; parents choose what/when/where, child chooses whether/how much.","Include a familiar option without routinely cooking Meal #2."],
-["1–3","Self-care & chores","High value","Proposed","now","Participate: toys in basket, clothes in hamper, wipe spills, carry dishes, help dress and wash.","Helping, not a wage job."],
-["1–3","Play & independence","Core","Proposed","now","Normalize independent play and boredom alongside engaged parent play.","Don't turn every activity into a lesson."],
-["1–3","Social & emotional","Core","Proposed","now","Name basic feelings, co-regulate, hold boundaries, and begin simple repair after harm.","Feelings are legitimate information, not automatic instructions."],
-["1–3","Chinese","High value","Proposed","now","Build everyday family speech and comprehension.","Conversation remains more important than character study."],
-["1–3","Physical","High value","Proposed","now","Run, climb, throw, kick, dance, playground, water familiarity and balance-bike opportunities.","Movement buffet over organized sport."],
-["3–5","Sleep & rhythm","Core","Proposed","now","Transition from nap toward quiet time as needed while keeping a stable, pleasant bedtime rhythm.","Routine matters more than exact clock perfection."],
-["3–5","Money","Optional","Proposed","later","Let money concepts emerge through counting, shopping and pretend play without requiring a formal allowance yet.","A small allowance can wait until money is understood as finite and exchangeable."],
-["3–5","Physical","Core","Proposed","now","Build broad movement skill through running, jumping, climbing, throwing, catching, kicking, biking, swimming and play.","Organized sport is optional; sampling beats specialization."],
-["3–5","Learning","Core","Proposed","now","Keep learning play-rich while building phonological awareness, letters, numbers, vocabulary and curiosity as interest/readiness grows.","Preschool can be useful; academic acceleration is not the goal."],
-["3–5","Chinese","High value","Proposed","now","Protect spontaneous family Chinese through conversation, stories, songs, relatives and real reasons to speak.","Spoken relationship language remains more important than character counts."],
-["3–5","Family & community","High value","Proposed","now","Participate in family meals, church, hospitality, errands, travel and age-appropriate helping.","Learn to function in mixed-age community, not only child-specific programs."],
-["3–5","Self-care & chores","High value","Proposed","now","Small recurring jobs and growing dressing/toileting/hygiene responsibility.","Accept harmlessly imperfect work."],
-["3–5","Food & cooking","High value","Proposed","now","Stir, pour, tear, wash, spread, assemble, measure and use age-appropriate cutting tools.","Participation now builds later competence."],
-["3–5","Play & independence","Core","Proposed","now","Protect large unstructured blocks and allow manageable physical risk.","Risk can teach; hazards need controlling."],
-["3–5","Social & emotional","Core","Proposed","now","Practice sharing, waiting, conflict, apologies with repair, manners and friendship.","Ordinary conflict is curriculum."],
-["3–5","Faith","High value","Proposed","now","Short pleasant family devotional rhythm, children's Bible, simple prayer and catechism.","Introduction, not performance."],
-["3–5","Media","High value","Proposed","now","Curated family TV and games can become normal entertainment.","Shared screens before personal devices."],
-["3–5","Technology","Optional","Proposed","later","Use household screens in common spaces; no developmental need for a personal tablet.","The household owns the screen, not the child."],
-["5–8","Sleep & rhythm","Core","Proposed","now","Keep a stable school-age sleep rhythm while transferring more of the bedtime routine to the child.","Parents still protect adequate sleep; the child increasingly owns pajamas, teeth, books and settling."],
-["5–8","Self-care & chores","Core","Proposed","now","Become a genuine household contributor through room care, dishes, laundry help, sweeping, belongings and simple recurring jobs.","Ordinary family contribution remains unpaid; competence matters more than perfect execution."],
-["5–8","Media","High value","Proposed","now","Build a shared family media culture around books, couch games, selected shows and movies while preserving abundant offline play.","Quality, context and stopping ability matter more than treating every screen minute alike."],
-["5–8","Family & community","High value","Proposed","now","Take increasingly real roles in church, hospitality, family travel, grandparents, errands and mixed-age community.","Belonging includes contribution, not merely attendance."],
-["5–8","Learning","Core","Proposed","now","Build English reading through decoding/fluency plus rich read-alouds, writing, arithmetic and general knowledge.","Don't turn home into Second School when school is working."],
-["5–8","Money","High value","Proposed","now","Begin modest weekly allowance when finite/exchangeable money makes sense.","Allowance teaches management; ordinary chores remain unpaid."],
-["5–8","Physical","Core","Proposed","now","Build functional swimming, biking and fundamental movement; sample organized sports without specialization.","Find enjoyable ways to move."],
-["5–8","Food & cooking","High value","Proposed","now","Make simple snacks and foods; learn knife/stove safety progressively and clean afterward.","Cooking without cleanup transfers labor."],
-["5–8","Play & independence","High value","Proposed","now","Expand territory, friend play and self-directed time based on judgment and local environment.","Age unlocks nothing automatically."],
-["5–8","Technology","High value","Proposed","now","Teach real-computer basics: keyboard, mouse, files, typing, creating and searching with support.","Computing competence can advance without personal-device ownership."],
-["5–8","Chinese","High value","Proposed","now","Keep spontaneous family speech strong; begin deliberate literacy depending on school route.","If dual-language school is strong, let school carry systematic literacy."],
-["5–8","Faith","High value","Proposed","now","Shift increasingly toward actual Scripture, questions, prayer participation and meaningful church service.","Memorization provides hooks, not proof of understanding."],
-["5–8","Social & emotional","High value","Proposed","now","Manage more friendship, losing, exclusion, compromise and adult interaction personally.","Kindness is required; friendship isn't."],
-["8–12","Sleep & rhythm","Core","Proposed","now","Keep adequate sleep protected while shifting routine execution and time awareness increasingly to the child.","Parents set guardrails; the child practices managing evenings and consequences."],
-["8–12","Physical","Core","Proposed","now","Maintain broad movement competence and learn basic fitness literacy: cardio, strength, mobility, warmups, recovery and injury awareness.","Organized sport is optional; lifelong physical competence is not."],
-["8–12","Faith","High value","Proposed","now","Connect biblical literacy with doctrine, questions, other beliefs, service and increasingly personal participation.","Understanding and honest questions matter more than polished answers."],
-["8–12","Media","High value","Proposed","now","Expand independent books, games, shows and movies while teaching judgment about quality, intensity, algorithms, time and online context.","Content maturity and internet independence are separate ladders."],
-["8–12","Family & community","High value","Proposed","now","Carry meaningful roles in household, church, hospitality, travel, sibling life and relationships with extended family.","Increasing freedom should coexist with increasing contribution."],
-["8–12","Self-care & chores","Core","Proposed","now","Own meaningful household work: laundry, dishes, cleaning, packing and broader competence.","Begin noticing work without being prompted every time."],
-["8–12","Food & cooking","High value","Proposed","now","Own parts of meals: choose, check ingredients, shop, cook and clean with decreasing help.","Real-life executive function."],
-["8–12","Money","High value","Proposed","now","Manage more discretionary expenses; allow low-stakes bad purchases without rescue advances.","Transfer expenses as competence grows."],
-["8–12","Play & independence","High value","Proposed","now","Progress through navigation, neighborhood freedom and home-alone readiness.","Know address, routes, lost plan, road safety and emergency contacts."],
-["8–12","Learning","High value","Proposed","now","Teach how to learn: sources, notes, project breakdown, memorization, checking work and early AI literacy.","Attempt → think → tools → evaluate."],
-["8–12","Chinese","High value","Proposed","now","Protect spoken Chinese and grow useful literacy; recurring China summers can make the language socially necessary.","Relationship language first; literacy expands usefulness."],
-["8–12","Technology","High value","Proposed","now","Teach internet literacy on managed/shared hardware; personal internet-connected devices remain optional.","Internet access does not equal internet freedom."],
-["8–12","Social & emotional","High value","Proposed","now","Deepen friendship skills, resilience, empathy, self-advocacy and talking to adults.","Home should be safe to report social problems without automatic escalation."],
-["12–15","Sleep & rhythm","Core","Discuss later","now","Transfer day-to-day sleep management while protecting enough sleep against school, activities and increasingly late biology.","Parents set health guardrails; the teen increasingly owns execution and consequences."],
-["12–15","Food & cooking","Core","Discuss later","now","Own regular meals/snacks and meaningful family cooking, including planning, cleanup and food safety.","Cooking becomes ordinary self-care rather than a supervised enrichment activity."],
-["12–15","Self-care & chores","Core","Discuss later","now","Own hygiene, laundry, room sanitation, packing and substantial household contribution with fewer reminders.","Parents define household minimums; the teen owns more of the method and timing."],
-["12–15","Money","High value","Discuss later","now","Manage a larger personal budget and increasingly real discretionary expenses, with consequences for overspending.","Transfer responsibility faster than income; exact categories depend on family circumstances."],
-["12–15","Physical","Core","Discuss later","now","Own an enjoyable physical routine and understand enough fitness, recovery and injury prevention to train safely.","Sport can continue or end; movement should not depend on team membership."],
-["12–15","Chinese","High value","Discuss later","now","Keep Chinese useful for real relationships and increasingly mature interests as English peer life becomes dominant.","Family, travel, media and direct communication matter more than preserving a school subject."],
-["12–15","Media","High value","Discuss later","now","Move toward broad media autonomy while separating content judgment from algorithms, online communities and compulsive design.","Discussion increasingly replaces title-by-title parental curation."],
-["12–15","Family & community","High value","Discuss later","now","Remain a contributing member of family, church and community while gaining more independent social life.","Autonomy should not mean exemption from shared obligations and relationships."],
-["12–15","Technology","Discuss","Discuss later","now","Reassess actual communication needs; a personal communication device need not mean unrestricted smartphone or social media.","Current family inclination: substantially later personal connected devices."],
-["12–15","Learning","High value","Discuss later","now","Transfer school workflow and learning management while supporting genuine areas of depth.","Grades are information, not identity."],
-["12–15","Play & independence","High value","Discuss later","now","Transfer substantial ownership of free time, friends, schedule and ordinary decisions.","Parents retain safety guardrails."],
-["12–15","Faith","High value","Discuss later","now","Make hard questions safe: doctrine, doubt, science, suffering, sexuality, other religions and church failures.","Family faith must increasingly become personally evaluated."],
-["12–15","Social & emotional","Core","Discuss later","now","Parents move backstage while preserving availability, safety, respectful disagreement and relationship.","Privacy grows; safety can override it."],
-["15–18","Sleep & rhythm","Core","Discuss later","now","Own sleep and schedule management as a near-adult, including work, school, driving and consequences of fatigue.","Parents advise and retain household boundaries; self-management should largely replace enforcement."],
-["15–18","Self-care & chores","Core","Discuss later","now","Graduate with complete personal care and the ability to maintain a living space, laundry, bathroom, kitchen and basic household systems.","The standard is readiness to live away from parents, not chore-chart compliance."],
-["15–18","Play & independence","Core","Discuss later","now","Operate with near-adult freedom over time, friendships, transportation and plans while communicating responsibly with the household.","Parents move toward advisor and safety net rather than scheduler."],
-["15–18","Physical","Core","Discuss later","now","Leave home able to choose and manage sustainable exercise, basic strength/cardio/mobility and injury-aware training.","No particular sport or physique is required."],
-["15–18","Learning","Core","Discuss later","now","Own education, work habits and learning decisions; know how to research, evaluate sources, use tools and ask for help.","Parents advise on stakes without making school their project."],
-["15–18","Chinese","High value","Discuss later","now","Own the relationship with Chinese-speaking family and decide how to maintain or deepen useful adult proficiency.","Direct grandparent/family communication should no longer depend on parents as intermediaries."],
-["15–18","Faith","High value","Discuss later","now","Move toward personally owned Christian belief, doubt, worship, service and church participation rather than parental compliance.","Parents can argue and model; they cannot manufacture conviction."],
-["15–18","Social & emotional","Core","Discuss later","now","Practice adult-level communication, boundaries, conflict, dating/friendship judgment, help-seeking and respectful disagreement.","Parents remain available without trying to manage every relationship."],
-["15–18","Media","High value","Discuss later","now","Use near-adult media judgment, including attention, pornography, misinformation, online communities, algorithms and monetization.","Remaining restrictions should have an intelligible reason and an exit path."],
-["15–18","Family & community","Core","Discuss later","now","Adulthood apprenticeship: progressively transfer real adult responsibilities before adulthood arrives.","Future family should decide specifics with the actual teenager."],
-["15–18","Technology","High value","Discuss later","now","Move toward adult digital autonomy, with privacy and self-management replacing surveillance.","Don't maintain childhood controls until midnight on the 18th birthday."],
-["15–18","Money","Core","Discuss later","now","Own increasingly real budgeting, work, spending and financial decisions.","Exact handoff should reflect circumstances then."],
-["15–18","Food & cooking","Core","Discuss later","now","Graduate able to grocery shop, handle food safely, improvise and cook several reliable meals.","Takeout should not be the only alternative to starvation."],
-];
-const readiness={
-// v1-3-complete
-// v3-5-complete
-// v5-8-complete
-// v8-12-complete
-// vteen-transfer-complete
-// vtoy-guide
-"0–1|Sleep & rhythm":[
-["Right Now","Parents own sleep regulation: safe sleep environment, day/night cues, feeding needs and a repeatable calming sequence."],
-["If Ready","As sleep consolidates, experiment with more predictable naps/bedtime and independent settling only insofar as it works for this baby and family."],
-["Together","Bedtime is entirely co-regulated: feeding, rocking, reading, singing and calming are things you do with him."],
-["Wait / Not Applicable","Self-managed routines, sleep rewards, clocks, bedtime responsibility and 'good sleep habits' as a child responsibility are not infant tasks."]
-],
-"0–1|Food & cooking":[
-["Right Now","Milk is primary early; around developmental readiness, explore varied tastes, textures, grasping, chewing, cups and family foods in safe forms."],
-["If Ready","Finger foods, utensils and more complex textures can advance with sitting, oral-motor skill and safe swallowing—not merely birthday."],
-["Together","Family meals, touching food, watching adults eat and gradually sharing versions of family dishes."],
-["Wait / Not Applicable","Picky-eating strategy, nutrition lessons, cooking responsibility, dessert rules and cleaning a plate are not infant responsibilities."]
-],
-"0–1|Self-care & chores":[
-["Right Now","No chores. The useful developmental work is participating in dressing, diapering, bathing and ordinary care."],
-["If Ready","Near the end of the band, simple participation such as arms through sleeves or handing an object can emerge naturally."],
-["Together","Narrate care and let him participate physically where possible."],
-["Wait / Not Applicable","Responsibility for cleanliness, tidying, toileting, tooth-brushing or household contribution belongs later."]
-],
-"0–1|Money":[
-["Right Now","Not applicable as a child-development task."],
-["If Ready","Still not meaningfully applicable; handling objects or containers is sensorimotor play, not money education."],
-["Together","Normal family life can include shopping, but no lesson is required."],
-["Wait / Not Applicable","Allowance, saving, giving categories, paid work and purchase consequences should wait until money is conceptually meaningful."]
-],
-"0–1|Play & independence":[
-["Right Now","Give warm interaction plus safe opportunities to look, reach, roll, manipulate objects and remain content without continuous adult entertainment."],
-["If Ready","As mobility grows, expand the safe exploration zone and let him work at reachable physical problems before intervening."],
-["Together","Floor play, peekaboo, songs, books and exploring ordinary safe objects with a parent."],
-["Wait / Not Applicable","Territory freedom, home-alone skills, boredom coaching and independent social plans obviously belong later."]
-],
-"0–1|Physical":[
-["Right Now","Floor time, tummy time, reaching, rolling, sitting, crawling, pulling up and eventually walking according to individual development."],
-["If Ready","Offer the environment for the next movement rather than pushing milestone acceleration."],
-["Together","Carry, play on the floor, go outside, visit playground spaces appropriately and introduce water pleasantly."],
-["Wait / Not Applicable","Organized sports, exercise programming, strength training and performance goals are not infant development."]
-],
-"0–1|Learning":[
-["Right Now","Talk, respond to babbling, read aloud, sing, name the world and allow sensory exploration."],
-["If Ready","Follow attention: a baby fascinated by books, objects, sounds or cause-and-effect can get more of that without turning it into curriculum."],
-["Together","Nearly all learning is relational and embedded in ordinary life."],
-["Wait / Not Applicable","Letters, numbers, flashcards, educational apps, formal lessons and academic acceleration provide no necessary target here."]
-],
-"0–1|Chinese":[
-["Right Now","Use Chinese naturally with family so its sounds, rhythms and people are part of normal life."],
-["If Ready","No acceleration needed; increasing babble/word comprehension simply gives more opportunity for responsive Chinese conversation."],
-["Together","Grandparent video calls, songs, board books and ordinary parent speech."],
-["Wait / Not Applicable","Character recognition, drills, translation and formal language lessons are unnecessary."]
-],
-"0–1|Faith":[
-["Right Now","Bring him into ordinary Christian family and church life: worship, prayer, songs, Scripture and relationships in the congregation."],
-["If Ready","As attention grows, very short Bible stories, pictures or repeated songs can become enjoyable."],
-["Together","All faith practice is participation with family at this age."],
-["Wait / Not Applicable","Doctrinal comprehension, catechism performance, personal devotional responsibility or conversion milestones are not infant targets."]
-],
-"0–1|Social & emotional":[
-["Right Now","Responsive caregiving, faces, conversation, comfort and predictable relationships build the foundation."],
-["If Ready","As social bids and stranger awareness grow, follow temperament rather than demanding sociability."],
-["Together","Regulation is parent-led co-regulation: comfort first, with gradually richer emotional interaction."],
-["Wait / Not Applicable","Sharing, apologies, conflict resolution, manners and self-regulation expectations belong later."]
-],
-"0–1|Media":[
-["Right Now","There is little developmental need for entertainment screens; video calls with real people are a different use case."],
-["If Ready","Near the end of infancy, an occasional brief shared family-media moment need not become a developmental project."],
-["Together","If a screen is used, shared and contextualized is preferable to handing over a personal feed."],
-["Wait / Not Applicable","Independent viewing, algorithmic feeds and personal screen ownership are unnecessary."]
-],
-"0–1|Technology":[
-["Right Now","Not applicable as a competence goal."],
-["If Ready","No need to accelerate. Pressing buttons on household objects is exploration, not digital literacy."],
-["Together","Video calls can connect him with grandparents; adults operate the device."],
-["Wait / Not Applicable","Computing skills, internet literacy, personal devices and app autonomy belong much later."]
-],
-"0–1|Family & community":[
-["Right Now","Belong: grandparents, church, friends, guests, errands and normal family life are the curriculum."],
-["If Ready","As social awareness grows, include him rather than designing child-only experiences around everything."],
-["Together","Attend meals, visits, church and community events with normal flexibility around routines."],
-["Wait / Not Applicable","He has no responsibility yet to maintain family relationships or community commitments."]
-],
 
-"1–3|Food & cooking":[["Right Now","Eat increasingly ordinary family food in safe forms. Parents choose what, when and where; the child decides whether and how much."],["If Ready","Pour, stir, carry light items, wash produce, use an open cup or utensils and participate in simple food preparation."],["Together","Shop, sit at family meals, name foods and help with tiny kitchen jobs without making eating a performance."],["Wait / Not Applicable","Nutrition lectures, clean-plate rules, earning dessert and independently preparing meals are not toddler responsibilities."]],
-"1–3|Money":[["Right Now","Not a child-management goal yet. Money can simply be part of visible family life: groceries cost money and adults pay for things."],["If Ready","A child who is fascinated by coins can sort, count or hand money to a cashier as play and participation."],["Together","Let him see shopping, giving and ordinary purchase decisions without turning every errand into a lesson."],["Wait / Not Applicable","Regular allowance, spend/save/give systems, paid chores and responsibility for purchase decisions can wait until money is meaningfully understood."]],
-"1–3|Play & independence":[["Right Now","Protect lots of free play and begin normalizing short stretches where Dad or Mom is nearby but not directing the activity."],["If Ready","Extend independent play, simple choices and safe exploration when the child reliably handles the space and separation."],["Together","Pretend, build, wrestle, read and explore together too; independence is not parental withdrawal."],["Wait / Not Applicable","Neighborhood freedom, home-alone skills and managing a social calendar are much later forms of independence."]],
-"1–3|Physical":[["Right Now","Run, climb, squat, carry, throw, kick, dance, balance and use playgrounds. Ordinary active play is the program."],["If Ready","Try a balance bike, scooter, beginner swimming/water familiarity or more challenging climbing with appropriate safety."],["Together","Walk, play outside, swim, chase balls and let adults model an active life."],["Wait / Not Applicable","Formal training plans, performance metrics, specialization and competitive sport are unnecessary."]],
-"1–3|Faith":[["Right Now","Church, simple Bible stories, songs, short prayers and basic words such as God, Jesus, creation, sin, forgiveness and love can be ordinary family language."],["If Ready","Invite tiny participation: choose a song, finish a familiar phrase, suggest someone to pray for or answer simple story questions."],["Together","Worship, pray, read and participate in church as family life rather than a preschool theology course."],["Wait / Not Applicable","Doctrinal mastery, conversion milestones, long devotionals and judging spiritual maturity by recitation should wait."]],
-"1–3|Social & emotional":[["Right Now","Co-regulate big feelings, hold clear boundaries, name basic emotions and begin simple repair after hitting, grabbing or hurting."],["If Ready","Practice waiting briefly, taking turns, using words instead of grabbing and simple manners without expecting adult self-control."],["Together","Model apology, calm-down, hospitality and conflict repair; help rather than demanding independent emotional management."],["Wait / Not Applicable","Perfect sharing, forced friendship, sophisticated empathy and self-regulation under stress are not reasonable toddler standards."]],
-"1–3|Media":[["Right Now","Books and real-world play remain the default. If screens enter, favor short, calm, intentionally chosen shared media."],["If Ready","At the upper end, simple point-and-click games or gentle movies can be shared when attention, comprehension and emotional comfort fit."],["Together","Co-view and co-play; talk, laugh and stop when done. Video calls remain relationship time rather than entertainment screen time."],["Wait / Not Applicable","Personal devices, algorithmic feeds, autoplay habits, unrestricted YouTube and using screens as the default cure for boredom can wait."]],
-"1–3|Family & community":[["Right Now","Belong to ordinary family and community life: meals, church, grandparents, errands, guests, parks and neighborhood routines."],["If Ready","Give tiny social jobs such as greeting a guest, carrying napkins, helping set out something or saying thank you with support."],["Together","Include the toddler in hospitality, travel and family obligations even when participation is imperfect or inconvenient."],["Wait / Not Applicable","A packed calendar of toddler enrichment is not required for social development; relationships and repeated community matter more."]],
-"1–3|Sleep & rhythm":[
-["Right Now","Parents maintain a predictable bedtime and nap/quiet rhythm while the toddler begins participating in the sequence."],
-["If Ready","Let the child choose pajamas/books, climb into bed and complete tiny routine steps independently."],
-["Together","Use connection—books, song, prayer, cuddles—while keeping the boundary that bedtime still happens."],
-["Wait","Do not hand over bedtime timing or expect a toddler to manage sleep needs independently."]
-],
-"1–3|Self-care & chores":[
-["Right Now","Put toys in a basket, clothes in hamper, carry safe dishes, wipe a spill and participate in dressing/handwashing."],
-["If Ready","A capable toddler can do more steps independently, but competence should not turn into perfection standards."],
-["Together","Do household work beside the child: 'help me unload this' rather than a chore chart bureaucracy."],
-["Wait","Allowance-linked chores, fully independent hygiene and responsibility for household standards belong later."]
-],
-"1–3|Learning":[
-["Right Now","Read aloud, converse, pretend, build, draw, explore outside and answer endless questions."],
-["If Ready","Interest in letters, counting or patterns can be followed playfully without converting it into an academic program."],
-["Together","Puzzles, cooking, errands, books and conversation provide plenty of guided learning."],
-["Wait","Being able to memorize letters or numbers is not a reason to replace play with school."]
-],
-"1–3|Chinese":[
-["Right Now","Prioritize understanding and spontaneous everyday speech with parents and grandparents."],
-["If Ready","Follow interest in Chinese books, songs or repeated characters, but spoken relationship remains the priority."],
-["Together","Read familiar stories, video-call family and use Chinese for actual wants, play and routines."],
-["Wait","Formal literacy targets and workbook-style study are unnecessary."]
-],
-"1–3|Technology":[
-["Right Now","No personal-device competence goal. Household technology can remain adult-operated."],
-["If Ready","A child can begin simple shared mouse/touch interactions when they serve a specific family activity."],
-["Together","Video calls and an occasional parent-selected game are shared activities."],
-["Wait","Independent internet use, personal tablets and algorithmic media are not needed."]
-],
+// ===================== Storage + sync =====================
+const LS = {entries:"theo.entries.v1", cfg:"theo.cfg.v1"};
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load = (k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save = (k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let cfg = Object.assign({url:"", key:"", who:""}, load(LS.cfg,{}));
+let entries = load(LS.entries,[]); // {id,t,type,detail,note,who,synced}
 
-"3–5|Sleep & rhythm":[["Right Now","Maintain a predictable night routine and enough sleep; naps may shrink or disappear, with quiet time available as a useful replacement."],["If Ready","Let the child own small routine steps such as pajamas, toilet, choosing a book or remembering the sequence."],["Together","Read, pray, talk and settle together while gradually reducing help that is no longer needed."],["Wait / Not Applicable","Full responsibility for bedtime, clocks and sleep quantity remains with parents; staying up late need not become a status reward."]],
-"3–5|Food & cooking":[["Right Now","Eat ordinary family food with repeated exposure and a familiar option; participate in pouring, stirring, washing, spreading, assembling and measuring."],["If Ready","Use child-safe or supervised real cutting tools, crack eggs and take on simple recipe steps when motor control and listening are reliable."],["Together","Cook actual family food, shop for ingredients and clean up together rather than creating separate pretend cooking lessons."],["Wait / Not Applicable","Independent stove/oven use, nutrition tracking and responsibility for producing meals belong later."]],
-"3–5|Self-care & chores":[["Right Now","Expect small recurring contributions: toys/books away, clothes in hamper, clear place, help set table, simple pet care and growing dressing/toileting/hygiene."],["If Ready","Add safe dishwasher tasks, drawers, bed-making and more independent dressing as competence appears."],["Together","Teach the standard once, work beside him and accept harmless imperfection rather than silently redoing everything."],["Wait / Not Applicable","Adult cleanliness standards and complete responsibility for teeth, laundry or a sanitary bedroom still need supervision."]],
-"3–5|Money":[["Right Now","Money can become a concrete concept through counting coins, pretend stores and seeing purchases in real life."],["If Ready","If he genuinely understands that money is finite and exchanged for things, a tiny occasional spending amount can be tried without needing a formal system."],["Together","Compare simple choices at a store and let him hand over payment or help choose within a tiny budget."],["Wait / Not Applicable","Regular allowance is optional here; chore wages, mandated saving percentages and elaborate reward economies are unnecessary."]],
-"3–5|Play & independence":[["Right Now","Protect large unstructured blocks, imaginative play and opportunities to solve ordinary play problems without immediate adult direction."],["If Ready","Expand safe physical range, independent play duration, friend play and manageable risk based on judgment and environment."],["Together","Build, pretend, wrestle, explore outdoors and play games while allowing the child to lead sometimes."],["Wait / Not Applicable","Neighborhood roaming, home-alone time and independent social scheduling are later forms of autonomy."]],
-"3–5|Physical":[["Right Now","Run, jump, balance, climb, throw, catch, kick, dance, swim and ride; broad movement competence matters more than a sport résumé."],["If Ready","Move from balance bike toward pedals, build water competence and try recreational gymnastics or a simple organized sport if genuinely enjoyable."],["Together","Play catch, swim, hike, bike and use playgrounds as family life rather than exercise assignments."],["Wait / Not Applicable","Travel teams, year-round specialization, performance training and scholarship thinking are far too early."]],
-"3–5|Chinese":[["Right Now","Use Chinese for ordinary needs, affection, play, stories and conversation with family; spontaneous speaking is the target."],["If Ready","Introduce characters casually through names, signs, favorite books or games if interest appears, without letting literacy crowd out speech."],["Together","Read Chinese books, sing, call grandparents and use China travel/family interaction as real communicative life."],["Wait / Not Applicable","Worksheets, character quotas and translation drills are optional tools, not preschool milestones."]],
-"3–5|Faith":[["Right Now","Use a short pleasant devotional rhythm, children's Bible stories, simple prayer, songs and basic catechism while participating normally in church."],["If Ready","Begin connecting familiar stories and answers to short passages of actual Scripture and invite genuine questions."],["Together","Pray for real people, worship, serve in tiny ways and talk naturally about why the family believes and practices what it does."],["Wait / Not Applicable","Long devotionals, doctrinal exams or pressure to report a conversion experience should not define spiritual success."]],
-"3–5|Social & emotional":[["Right Now","Practice waiting, sharing, manners, naming feelings, handling disappointment and repairing after conflict; intervene for aggression or major power imbalance, not every disagreement."],["If Ready","Let children attempt more peer conflict themselves before coaching, and give simple responsibilities when hosting or visiting."],["Together","Model specific apologies, restitution, hospitality and calm disagreement; talk afterward about what happened rather than conducting a courtroom in the moment."],["Wait / Not Applicable","Perfect emotional control, forced extroversion and mandatory friendship are not reasonable expectations."]],
-"3–5|Family & community":[["Right Now","Be a normal participant in church, meals, errands, hospitality, grandparents, travel and household life."],["If Ready","Take small hosting/service roles: greet, carry napkins, help prepare a guest space, deliver something or participate in a simple church task."],["Together","Let community contain adults, older children and younger children rather than making every social experience age-segregated."],["Wait / Not Applicable","A dense extracurricular calendar is not required to create community or social competence."]],
-"3–5|Learning":[
-["Right Now","Protect play while building language, phonological awareness, number sense, drawing, puzzles and curiosity."],
-["If Ready","A child who is genuinely decoding can read; one who loves arithmetic can go further. Follow ability without making advancement the goal."],
-["Together","Read sophisticated stories aloud well beyond independent reading level and discuss them."],
-["Wait","Advanced decoding does not imply readiness for older emotional themes, long desk work or older-peer expectations."]
-],
-"3–5|Media":[
-["Right Now","Curated family TV, movies and simple games can be normal entertainment alongside books, play and movement."],
-["If Ready","Advance game complexity when controls and frustration tolerance support it; advance stories when emotional comprehension supports them."],
-["Together","Co-play and co-view older-but-manageable material and talk about confusing/scary parts."],
-["Wait","Avoid using mere technical ability as the reason for unrestricted YouTube, feeds or substantially older content."]
-],
-"3–5|Technology":[
-["Right Now","Use shared household screens; begin basic mouse/keyboard familiarity if naturally useful."],
-["If Ready","A motivated child can learn simple computer navigation or creative software with an adult."],
-["Together","Family PC/console use keeps technology social and observable."],
-["Wait","Personal connected devices and independent internet access solve no necessary developmental problem here."]
-],
+// Let a setup link fill the settings in: index.html#setup=<url>|<key>
+(function(){const m=location.hash.match(/^#setup=([^|]+)\|(.+)$/);if(m){cfg.url=decodeURIComponent(m[1]);cfg.key=decodeURIComponent(m[2]);save(LS.cfg,cfg);history.replaceState(null,"",location.pathname);}})();
 
-"5–8|Sleep & rhythm":[["Right Now","Protect a stable night schedule and enough sleep for school, play and mood; the child can increasingly execute the familiar bedtime sequence."],["If Ready","Own pajamas, teeth, room setup, choosing reading and settling with less prompting; use a clock only as a helpful tool, not a test of maturity."],["Together","Keep reading, talking and prayer available as family connection even as practical bedtime help decreases."],["Wait / Not Applicable","Parents still set the sleep opportunity; chronic sleep loss and staying up late as a prestige privilege are not useful autonomy."]],
-"5–8|Food & cooking":[["Right Now","Make simple snacks and foods, use knives and heat with progressive supervision, follow short recipes and clean the work area."],["If Ready","Cook eggs, oatmeal, sandwiches, simple stovetop foods or roasted items when safety judgment and attention are reliable."],["Together","Plan a meal, check ingredients, shop, cook and clean as real household work; keep family meals ordinary rather than nutrition class."],["Wait / Not Applicable","Independent unsupervised cooking with meaningful burn/fire risk waits for demonstrated safety, not a birthday."]],
-"5–8|Self-care & chores":[["Right Now","Own dressing, belongings and basic room care; contribute through dishes, table work, laundry steps, sweeping/vacuuming and simple food prep."],["If Ready","Run a small recurring household job with fewer reminders and learn a fuller laundry or dishwasher sequence."],["Together","Teach what 'done' looks like, work side by side when learning, then step back; do not redo harmlessly imperfect work."],["Wait / Not Applicable","Complete household management and adult cleanliness standards are later; parents still check important hygiene such as teeth."]],
-"5–8|Money":[["Right Now","Begin a modest weekly allowance once money is understood as finite and exchangeable; ordinary chores stay unpaid."],["If Ready","Transfer small discretionary purchases such as treats, toys or game spending and allow low-stakes bad decisions without rescue advances."],["Together","Talk through prices, saving for something, generosity and tradeoffs; optional spend/save/give containers can scaffold early habits."],["Wait / Not Applicable","Investing, complex budgeting and permanent mandated percentages are unnecessary; paid work should mean genuinely extra work."]],
-"5–8|Play & independence":[["Right Now","Protect unstructured time, friend play and the ability to entertain oneself; expand freedom within home/yard and familiar spaces based on judgment."],["If Ready","Try wider outdoor territory, a nearby friend's house, simple errands with visual supervision or longer self-directed blocks when environment permits."],["Together","Teach address, parent phone numbers, road rules, asking adults for help and what to do if lost before freedom requires those skills."],["Wait / Not Applicable","Home alone for meaningful periods or broad neighborhood roaming may still be premature; local environment matters as much as age."]],
-"5–8|Physical":[["Right Now","Build functional swimming, biking and broad competence in running, jumping, throwing, catching, climbing and play; regular movement can remain mostly unstructured."],["If Ready","Sample one organized sport or recreational gymnastics and develop stronger water competence without turning the activity into an identity."],["Together","Bike, swim, hike, play catch and let family recreation model lifelong activity; losing games is useful practice too."],["Wait / Not Applicable","Early specialization, travel-sport optimization and adult-style training volume are not developmental necessities."]],
-"5–8|Chinese":[["Right Now","Protect spontaneous family speech while beginning deliberate literacy if it fits the schooling plan; speaking with grandparents remains a real functional goal."],["If Ready","Add characters, pinyin/zhuyin as appropriate, simple readers, typed input or more systematic instruction when spoken comprehension and interest support it."],["Together","Read Chinese books, watch selected Chinese media, message/call relatives and use trips to China as real communication rather than a language exercise."],["Wait / Not Applicable","Being academically advanced in written Chinese is optional; do not trade away comfortable family conversation for character-count achievement."]],
-"5–8|Faith":[["Right Now","Move toward actual Scripture alongside Bible stories, simple doctrine/catechism, prayer participation, church worship and service."],["If Ready","Discuss harder questions, connect stories across Scripture and let the child read short passages personally when reading ability makes that pleasant."],["Together","Read a manageable passage, talk honestly, pray and serve; Dad can say 'I don't know' and investigate a question together."],["Wait / Not Applicable","Independent devotional consistency and adult theological sophistication are not proof of faith or maturity."]],
-"5–8|Social & emotional":[["Right Now","Handle more friendship, losing, compromise, exclusion, manners and ordinary conflict personally while parents remain available backstage."],["If Ready","Order food, ask a librarian or coach for help, speak to a teacher and attempt peer repair before a parent intervenes."],["Together","Debrief disappointments, model respectful disagreement and distinguish ordinary conflict from bullying or genuine safety problems."],["Wait / Not Applicable","Parents need not engineer every friendship or eliminate every hurt feeling; kindness is required, friendship is not."]],
-"5–8|Media":[["Right Now","Use books, selected family shows/movies and high-quality games as ordinary leisure within a life still rich in play, sleep, relationships and movement."],["If Ready","Move into richer games such as Mario Odyssey, Minecraft Creative, Pokémon or simple RPGs and more intense stories when reading, motor skill, frustration tolerance and emotional maturity fit."],["Together","Couch multiplayer, family movies and read-alouds can be especially valuable because media becomes relationship and shared culture rather than isolated consumption."],["Wait / Not Applicable","Personal feeds, unrestricted YouTube, online social ecosystems and monetized/FOMO loops do not need to arrive with gaming or reading competence."]],
-"5–8|Technology":[["Right Now","Learn real-computer basics on shared hardware: keyboard, mouse, files, saving, typing, drawing, simple creation, search with help and basic device care."],["If Ready","Try Scratch/coding, printing, presentations, creative software or more independent searches while an adult remains available to evaluate results."],["Together","Use computers to make, investigate and communicate; teach that search results and AI outputs are claims to evaluate, not authorities."],["Wait / Not Applicable","Personal tablet/phone ownership, private internet access and social media are separate decisions and are not required for computing competence."]],
-"5–8|Family & community":[["Right Now","Contribute to family/church/community life through hosting help, cleanup, service, travel participation and relationships across ages."],["If Ready","Take a recurring church or hospitality job, help a younger child, communicate directly with relatives or manage a small responsibility during travel."],["Together","Host people, visit grandparents, serve, travel and handle ordinary obligations as a family rather than scheduling only child-centered experiences."],["Wait / Not Applicable","Equal numbers of activities or one-on-one events for every sibling are not required; family capacity and relationships matter more than symmetry."]],
-"5–8|Learning":[
-["Right Now","Build fluent reading, comprehension, writing, arithmetic and broad knowledge while preserving play and read-alouds."],
-["If Ready","Let demonstrated readers tackle harder books and demonstrated mathematicians move ahead in concepts without assuming global maturity."],
-["Together","Use read-alouds, museums, projects and discussion to access ideas beyond independent skill."],
-["Wait","A six-year-old reading at a ten-year-old level is still six socially and emotionally; don't manufacture acceleration in unrelated domains."]
-],
-"5–8|Media":[
-["Right Now","Shared and independent curated games/books/movies can broaden substantially."],
-["If Ready","Mechanical skill can unlock harder games; listening comprehension can unlock older read-alouds; emotional maturity governs themes."],
-["Together","Parent co-play is an excellent bridge for games that are slightly too complex independently."],
-["Wait","Do not equate reading ability with readiness for every book aimed at older children."]
-],
-"5–8|Technology":[
-["Right Now","Learn keyboard, mouse, files, typing, saving, drawing/creating and basic supervised search on shared computers."],
-["If Ready","A technically curious child can program, mod or create far ahead of age while internet/privacy boundaries remain age-appropriate."],
-["Together","Research, troubleshoot and make things with a parent nearby."],
-["Wait","Advanced computing skill is not evidence of readiness for private connected devices, social media or unrestricted internet."]
-],
-"5–8|Play & independence":[
-["Right Now","Grow independent play, friend play, household freedom and small geographic freedoms appropriate to the environment."],
-["If Ready","Expand territory when the child reliably follows boundaries, navigates and responds to unexpected situations."],
-["Together","Walk routes, cross streets, visit nearby places and practice decisions before solo freedom."],
-["Wait","Traffic, water and other high-consequence hazards require competence beyond confidence."]
-],
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2200)}
 
-"8–12|Sleep & rhythm":[["Right Now","Protect enough sleep while expecting the child to execute most of the bedtime/morning routine and begin understanding how choices affect the next day."],["If Ready","Manage an alarm, pack ahead, adjust evening activities and recover from an occasional poor choice without parents micromanaging every minute."],["Together","Talk about sleep, energy and schedules as practical self-management; preserve family reading or conversation if still enjoyed."],["Wait / Not Applicable","Biological adolescent sleep shift is not fully here yet, and parents should still intervene when chronic habits undermine health or school."]],
-"8–12|Food & cooking":[["Right Now","Own meaningful meal components: choose a dish, check ingredients, make a list, cook with decreasing help and clean afterward."],["If Ready","Prepare complete simple meals, use oven/stove/knives independently when safety is demonstrated and begin cooking for the family."],["Together","Plan groceries, compare prices, handle substitutions and talk casually about nutrition through actual food decisions."],["Wait / Not Applicable","No need for diet tracking or adult responsibility for the whole household food system; competence, not optimization, is the goal."]],
-"8–12|Self-care & chores":[["Right Now","Own recurring household work such as laundry, dishes, floors, bathroom cleaning, bedding, packing and room sanitation with decreasing reminders."],["If Ready","Run a household process end-to-end and begin noticing work that needs doing rather than waiting for every instruction."],["Together","Teach standards, tools and efficient methods; rotate some jobs so competence broadens instead of locking each child into one chore forever."],["Wait / Not Applicable","Parents still carry household management and can distinguish personal bedroom preference from hygiene/safety minimums."]],
-"8–12|Money":[["Right Now","Manage allowance and a growing set of discretionary expenses; save for larger wants and experience the consequences of low-stakes bad purchases."],["If Ready","Transfer responsibility for gifts, entertainment, eating out or clothing upgrades and introduce simple budgeting or bank-account concepts."],["Together","Compare value, discuss advertising and tradeoffs, plan purchases and distinguish ordinary unpaid contribution from genuinely extra paid jobs."],["Wait / Not Applicable","Credit, investing and adult financial complexity can be introduced conceptually without making the child manage an adult portfolio."]],
-"8–12|Play & independence":[["Right Now","Expand neighborhood freedom, navigation, friend plans and home-alone readiness according to judgment and local environment; free time should increasingly be self-directed."],["If Ready","Walk/bike to familiar places, stay home for short periods, handle longer friend visits or make simple plans without parents acting as social secretary."],["Together","Practice routes, maps, traffic judgment, emergency contacts, lost plans, doors/strangers and what situations require calling Dad immediately."],["Wait / Not Applicable","Freedom is not a birthday entitlement; unfamiliar travel, long home-alone periods or high-risk environments wait for demonstrated competence."]],
-"8–12|Physical":[["Right Now","Stay active through play, sport, biking, swimming, hiking or other enjoyable movement while learning basic fitness principles."],["If Ready","Begin supervised strength training with technique before load, more purposeful conditioning or deeper sport participation when the child actually wants it."],["Together","Teach warmups, progressive overload, recovery, sleep, nutrition and injury response through shared workouts or sport rather than body anxiety."],["Wait / Not Applicable","Early specialization, appearance-driven training and scholarship optimization are optional at best and can crowd out broader childhood."]],
-"8–12|Chinese":[["Right Now","Protect comfortable spoken Chinese and grow useful reading/typing; recurring time in China can make the language socially necessary rather than academic."],["If Ready","Read comics/books, type messages, consume mature-interest media or join activities in Chinese; proficiency can advance faster than age when genuine skill supports it."],["Together","Use Chinese with grandparents/relatives, navigate in China, order food, play games and discuss increasingly interesting topics rather than restricting Chinese to lessons."],["Wait / Not Applicable","Maximum handwriting or grade-equivalent literacy is not required if functional family communication and useful literacy are thriving."]],
-"8–12|Faith":[["Right Now","Read substantial Scripture, connect doctrine across the biblical story, participate in prayer/service and make room for genuine questions and disagreement."],["If Ready","Explore Trinity, incarnation, atonement, justification, sacraments, denominations, other religions and apologetic questions as interest/comprehension grows."],["Together","Read whole books or sections, investigate difficult questions and let church relationships beyond parents become meaningful sources of formation."],["Wait / Not Applicable","Do not treat sophisticated theological vocabulary, baptism/profession timing or certainty on every question as proof of spiritual maturity."]],
-"8–12|Social & emotional":[["Right Now","Develop deeper friendship judgment, resilience, empathy, self-advocacy and direct communication with adults; parents increasingly coach from backstage."],["If Ready","Handle exclusion, gossip, group dynamics and more peer conflict personally, seeking adult help when power imbalance, bullying or safety changes the situation."],["Together","Talk through social situations without automatically contacting other parents; practice assert, leave, seek help and repair when appropriate."],["Wait / Not Applicable","Privacy and autonomy can grow without expecting a preteen to navigate serious bullying, exploitation or dangerous situations alone."]],
-"8–12|Media":[["Right Now","Choose more books, games, series and films independently within family boundaries; discuss quality, attention, intensity and what media displaces."],["If Ready","More complex RPGs/strategy games and older-skewing stories can move earlier with relevant reading, systems thinking and emotional maturity."],["Together","Keep family read-alouds, movies and couch games if enjoyable; shared media can bridge material that is not yet ideal for fully independent use."],["Wait / Not Applicable","Online communities, private algorithmic feeds and unrestricted browsing require separate judgment/internet readiness even when content itself is age-appropriate."]],
-"8–12|Technology":[["Right Now","Use shared/managed computers for research, creation and communication while learning search literacy, ads, privacy, identity deception, misinformation and basic AI evaluation."],["If Ready","Earn more independent browsing, accounts or communication tools when honesty, self-regulation and knowing when to ask for help are demonstrated."],["Together","Research real questions, compare sources, use AI then verify it, troubleshoot devices and discuss uncomfortable online encounters without automatic punishment for reporting them."],["Wait / Not Applicable","A personal smartphone, social media or private unrestricted internet need not follow from school/computer competence; communication needs can be solved separately."]],
-"8–12|Family & community":[["Right Now","Carry real household and community responsibilities, help host, serve at church, participate in travel logistics and maintain direct relationships with grandparents/extended family."],["If Ready","Take responsibility for a recurring service role, help younger children, navigate parts of travel or communicate with relatives without a parent mediating every interaction."],["Together","Plan trips, host people, serve and make family decisions with increasing child input; contribution should grow alongside freedom."],["Wait / Not Applicable","Family life need not become a résumé of activities; siblings and total family capacity legitimately limit individual schedules."]],
-"8–12|Learning":[
-["Right Now","Strengthen independent learning: reading, writing, math, research, projects, source evaluation and study habits."],
-["If Ready","Deep specialization is fine when driven by durable interest; advanced coursework can follow demonstrated mastery."],
-["Together","Discuss difficult books, research questions and projects without taking ownership away from the child."],
-["Wait","Being academically advanced does not require an adult workload or sacrificing sleep, friends and unstructured life."]
-],
-"8–12|Technology":[
-["Right Now","Build internet literacy and productive computer use primarily through shared/managed hardware."],
-["If Ready","Increase web independence after demonstrated judgment, honesty and ability to seek help when something goes wrong."],
-["Together","Research, create, game and communicate in contexts where parents remain available."],
-["Wait","A personal smartphone or social-media account is a separate readiness decision, not the reward for computer competence."]
-],
-"8–12|Play & independence":[
-["Right Now","Progress in neighborhood navigation, home-alone readiness, making plans and managing time."],
-["If Ready","Freedom can move earlier with reliable judgment, route knowledge, communication and a safe environment."],
-["Together","Rehearse emergencies, routes, store/library interactions and increasingly independent errands."],
-["Wait","Do not expand freedom merely to match peers when the child or environment is not ready."]
-],
-
-"12–15|Sleep & rhythm":[["Right Now","Own most sleep routines and learn to manage the tension between later circadian tendencies, obligations and adequate rest."],["If Ready","More freedom over bedtime/weekends follows reliable waking, mood, school functioning and honest self-correction."],["Together","Parents help solve overloaded schedules and model treating sleep as health, not obedience."],["Wait / Guardrail","Exact bedtime can fade; chronic deprivation still justifies parental guardrails."]],
-"12–15|Food & cooking":[["Right Now","Prepare food independently, contribute real family meals and manage cleanup, safety and basic nutrition."],["If Ready","Own a regular dinner, grocery component or more complex recipes when reliability supports it."],["Together","Plan meals, shop and cook together while transferring judgment rather than just techniques."],["Wait / Guardrail","Parents need not dictate diet minutiae; serious health/safety concerns remain different."]],
-"12–15|Self-care & chores":[["Right Now","Own hygiene, laundry, packing, room sanitation and substantial recurring household work."],["If Ready","Choose timing/method and manage larger household processes when work is reliably completed."],["Together","Agree on household standards and teach unfamiliar adult tasks without hovering over established ones."],["Wait / Guardrail","Personal taste can increasingly be private; hygiene, pests, damage and shared-space effects are household concerns."]],
-"12–15|Money":[["Right Now","Manage allowance/income and more real expenses with limited rescue from ordinary overspending."],["If Ready","Take on clothing upgrades, entertainment, gifts, eating out or other categories as judgment improves."],["Together","Review tradeoffs, budgets, scams, banking and earning without monitoring every purchase."],["Wait / Guardrail","Adult credit/investing can be taught before being independently used; exact handoff depends on circumstances."]],
-"12–15|Play & independence":[["Right Now","Own substantial free time, friends, hobbies and ordinary plans while communicating whereabouts and commitments."],["If Ready","Expand travel, home-alone time and unsupervised plans as judgment and reliability earn it."],["Together","Parents remain available for rides, emergencies, advice and a no-questions-first safety call."],["Wait / Guardrail","Dangerous contexts still justify limits; autonomy is not secrecy from all accountability."]],
-"12–15|Physical":[["Right Now","Maintain some sustainable physical activity and understand basic training, recovery, sleep and injury principles."],["If Ready","Pursue serious sport or strength goals if internally desired and technically safe."],["Together","Train, hike, play or discuss programs together without turning appearance into the goal."],["Wait / Guardrail","Organized sport and specialization are optional; movement competence is the durable target."]],
-"12–15|Learning":[["Right Now","Own more school workflow, deadlines and study choices; grades provide information rather than parental identity."],["If Ready","Go deep in genuine interests, advanced coursework or independent projects when desire and capacity support it."],["Together","Help troubleshoot systems, research and hard decisions rather than becoming Second School."],["Wait / Guardrail","Being ahead is not itself a goal; support is appropriate when skills lag or functioning suffers."]],
-"12–15|Chinese":[["Right Now","Use Chinese directly with family and connect it to mature interests, travel and relationships so English dominance does not make it childish."],["If Ready","Read, type, game, watch, socialize or study at whatever level actual proficiency supports."],["Together","Maintain direct grandparent/relative relationships and make China time socially meaningful."],["Wait / Guardrail","Handwriting or academic parity with native peers is optional unless future goals make it useful."]],
-"12–15|Faith":[["Right Now","Make hard questions discussable and increasingly expect personal engagement rather than mere family compliance."],["If Ready","Study theology, apologetics, other religions or difficult biblical books when questions make them relevant."],["Together","Worship, serve, read and argue honestly together; parents can admit uncertainty and disagreement."],["Wait / Guardrail","No age can guarantee conversion or conviction; coercing certainty undermines the ownership transition."]],
-"12–15|Social & emotional":[["Right Now","Manage friendships, conflict, privacy and respectful disagreement with parents while asking for help when stakes exceed competence."],["If Ready","Take more responsibility for repairing relationships, talking to adults and handling peer dynamics privately."],["Together","Parents listen and advise before intervening; safety, exploitation and serious bullying are exceptions."],["Wait / Guardrail","Privacy grows but is not absolute when credible safety concerns exist."]],
-"12–15|Media":[["Right Now","Choose most ordinary media within broad family boundaries and learn to notice attention capture, FOMO, monetization and displacement."],["If Ready","Older content can move earlier based on actual maturity; online/social autonomy moves on separate evidence."],["Together","Share recommendations, movies and games because family culture is enjoyable, not because parents must curate everything."],["Wait / Guardrail","Algorithmic feeds, pornography and predatory monetization remain distinct concerns from ordinary mature storytelling."]],
-"12–15|Technology":[["Right Now","Reassess communication needs separately from smartphone/social-media access; use managed technology with increasing privacy."],["If Ready","Personal communication hardware or broader internet privileges can expand with honesty, self-regulation and real need."],["Together","Discuss privacy, location, scams, AI, online identity and difficult content; controls should have an understood purpose and exit path."],["Wait / Guardrail","A smartphone or social media is not a developmental milestone; current family preference can remain later than peers."]],
-"12–15|Family & community":[["Right Now","Contribute meaningfully at home, church and community while having a growing independent social world."],["If Ready","Own service roles, hosting tasks, sibling help or direct extended-family relationships where appropriate."],["Together","Negotiate family obligations and teen plans rather than treating either side as automatically supreme."],["Wait / Guardrail","Growing autonomy does not mean opting out of every shared family responsibility."]],
-"12–15|Technology":[
-["Right Now","Reassess actual communication, school and transportation needs while teaching deliberate use of connected technology."],
-["If Ready","A restricted or full smartphone can become an apprenticeship tool when judgment and family need justify it."],
-["Together","Set initial expectations collaboratively: apps, nighttime charging, privacy, communication and what happens when something goes wrong."],
-["Wait","Social media and unrestricted algorithmic feeds remain separate decisions from owning a phone."]
-],
-"12–15|Learning":[
-["Right Now","Transfer ownership of school workflow, deadlines and asking for help while supporting serious interests."],
-["If Ready","Advanced classes or deep independent study can expand when the teenager wants the tradeoff."],
-["Together","Parents advise on workload and strategy rather than becoming project managers."],
-["Wait","Prestige optimization is not automatically worth sacrificing sleep, relationships, church, exercise or genuine interests."]
-],
-
-"15–18|Sleep & rhythm":[["Right Now","Own sleep/schedule decisions with near-adult consequences."],["If Ready","Balance work, school, driving and social life without routine parental enforcement."],["Together","Parents advise when patterns are failing and keep reasonable household boundaries."],["Wait / Guardrail","Fatigue that makes driving or health unsafe remains a safety issue, not merely autonomy."]],
-"15–18|Food & cooking":[["Right Now","Be able to feed oneself well enough without relying on parents or takeout."],["If Ready","Plan/shop/cook several reliable meals and adapt recipes or leftovers."],["Together","Share family cooking and learn any missing techniques before leaving home."],["Wait / Guardrail","Perfection and gourmet skill are irrelevant; safe competent independence is the bar."]],
-"15–18|Self-care & chores":[["Right Now","Maintain personal hygiene, laundry and living space and contribute to shared household work."],["If Ready","Handle bathrooms, kitchens, basic repairs/tools, first aid, medications and appointments as appropriate."],["Together","Parents can hand off unfamiliar adult tasks deliberately before departure."],["Wait / Guardrail","House rules still apply while living at home, but the goal is adult competence rather than control."]],
-"15–18|Money":[["Right Now","Own a real budget, earnings/spending decisions and increasingly real expenses."],["If Ready","Use banking, saving, giving and possibly beginner credit/investing tools when legally/practically appropriate."],["Together","Review paychecks, taxes, scams, contracts and major decisions together without requiring approval for every purchase."],["Wait / Guardrail","Large financial risks can still justify guardrails while parents bear legal/financial exposure."]],
-"15–18|Play & independence":[["Right Now","Operate with near-adult control of free time, plans, friendships and transportation while communicating responsibly."],["If Ready","Travel, drive and manage longer independent stretches as legal status and competence allow."],["Together","Parents serve as advisors and an always-call safety net rather than social secretaries."],["Wait / Guardrail","Freedom can contract temporarily after serious unreliability or safety failures; it should not remain childlike by default."]],
-"15–18|Physical":[["Right Now","Own a sustainable adult movement practice and basic fitness literacy."],["If Ready","Pursue sport, lifting, endurance or other goals independently with sound technique and recovery."],["Together","Share activities or advice when wanted and ensure basic health/safety knowledge is in place."],["Wait / Guardrail","No required sport, physique or performance level; the endpoint is self-directed lifelong competence."]],
-"15–18|Learning":[["Right Now","Own education/work habits and the consequences of choices."],["If Ready","Choose depth, credentials, college/work preparation or independent projects based on actual goals."],["Together","Parents advise on high-stakes choices and help evaluate options, sources and AI/tool use."],["Wait / Guardrail","Parents should not still be running assignments, grades or applications as their own project."]],
-"15–18|Chinese":[["Right Now","Own direct communication with Chinese-speaking family and useful maintenance of the language."],["If Ready","Deepen literacy, professional vocabulary or time in China if adult goals make it worthwhile."],["Together","Keep relationships and travel genuinely bilingual without requiring parents to mediate."],["Wait / Guardrail","Native-like literacy is optional; losing the ability to relate directly to close family would be the larger cost."]],
-"15–18|Faith":[["Right Now","Practice or reject faith increasingly as a personally evaluated conviction rather than a childhood compliance system."],["If Ready","Own church involvement, service, study and difficult theological questions with near-adult seriousness."],["Together","Parents continue modeling, discussing and welcoming disagreement while preserving relationship."],["Wait / Guardrail","Parents cannot manufacture belief; safety and household expectations are separate from compelled conviction."]],
-"15–18|Social & emotional":[["Right Now","Handle adult-like friendship, dating, conflict, boundaries, communication and help-seeking."],["If Ready","Manage appointments, professional conversations and difficult interpersonal decisions increasingly alone."],["Together","Parents remain available for counsel and emergency help without demanding full access to private relationships."],["Wait / Guardrail","Abuse, exploitation, self-endangerment or credible safety threats remain reasons to intervene."]],
-"15–18|Media":[["Right Now","Use near-adult judgment about content, time, attention, communities and monetization."],["If Ready","Remaining restrictions should shrink as demonstrated judgment replaces technical controls."],["Together","Talk openly about pornography, persuasion, misinformation, algorithms and compulsive design as adult-life realities."],["Wait / Guardrail","Any remaining restriction should have an intelligible safety/value reason and an exit path."]],
-"15–18|Technology":[["Right Now","Move toward adult digital autonomy, privacy and self-management."],["If Ready","Own devices/accounts/security and communication as judgment and legal/financial responsibility transfer."],["Together","Teach passwords, backups, scams, privacy, AI use and account recovery; shift from surveillance to advice."],["Wait / Guardrail","Childhood controls should not persist by inertia into adulthood."]],
-"15–18|Family & community":[["Right Now","Function as a near-adult contributor in household, church/community and extended-family relationships."],["If Ready","Own service, hosting, travel logistics and direct family relationships without parental coordination."],["Together","Negotiate adult-like household expectations while still participating in shared family life."],["Wait / Guardrail","The roadmap should fade here: actual relationships, plans and circumstances matter more than generic age rules."]],
-"15–18|Technology":[
-["Right Now","Move toward adult digital autonomy, privacy and self-management before leaving home."],
-["If Ready","Most controls can disappear as demonstrated responsibility makes them unnecessary."],
-["Together","Discuss difficult cases, scams, pornography, relationships, AI, reputation, privacy and attention as adult problems."],
-["Wait","Permanent parental surveillance should not be the plan for producing an independent adult."]
-],
-"15–18|Money":[
-["Right Now","Manage increasingly real spending, work income, saving, giving and recurring expenses."],
-["If Ready","Add banking, investing, taxes, credit and larger budgets as actual life makes them relevant."],
-["Together","Review major decisions and mistakes without taking every decision back over."],
-["Wait","Do not manufacture high-stakes financial exposure merely to teach a lesson."]
-]
-};
-let tab="Today";
-const tabs=["Today","By Age","By Domain","Drilldown","Media Guide","Play & Toys","Principles","Family Decisions"];
-const $=s=>document.querySelector(s);
-function init(){
- $("#age").innerHTML=ages.map(a=>`<option>${a}</option>`).join("");
- $("#domain").innerHTML=domains.map(d=>`<option>${d}</option>`).join("");
- $("#tabs").innerHTML=tabs.map(t=>`<button data-t="${t}">${t}</button>`).join("");
- document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
- ["age","domain","search"].forEach(id=>$("#"+id).oninput=render); render();
+function addEntry(e){
+  e.id=e.id||uid(); e.who=e.who||cfg.who||""; e.synced=false;
+  entries.push(e); entries.sort((a,b)=>new Date(a.t)-new Date(b.t)); save(LS.entries,entries);
+  sync(); render();
 }
-function filt(){
- const a=$("#age").value,d=$("#domain").value,q=$("#search").value.toLowerCase();
- return items.filter(x=>x[0]===a&&x[1]===d&&(!q||x.join(" ").toLowerCase().includes(q)));
+function removeEntry(id){
+  const e=entries.find(x=>x.id===id); if(!e)return;
+  if(removeEntry.armed!==id){removeEntry.armed=id;toast("Tap × again to remove");setTimeout(()=>{if(removeEntry.armed===id)removeEntry.armed=null},3000);return}
+  removeEntry.armed=null;
+  entries=entries.filter(x=>x.id!==id); save(LS.entries,entries);
+  if(e.synced&&cfg.url) post({action:"delete",id}).catch(()=>{});
+  render();
 }
-function card(x,cls=""){
- return `<div class="card ${cls}"><div class="meta">${x[0]} · ${x[1]} · <span class="pill">${x[2]}</span> <span class="pill">${x[3]}</span></div><h3>${x[5]}</h3><p>${x[6]}</p></div>`;
+async function post(body){
+  body.key=cfg.key;
+  const r=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+  const j=await r.json(); if(!j.ok) throw new Error(j.error||"Sync failed"); return j;
 }
-function render(){
- document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.t===tab));
- const a=$("#age").value,d=$("#domain").value; let html="";
- $("#ageControl").style.display = (tab==="By Age"||tab==="Drilldown") ? "" : "none";
- $("#domainControl").style.display = (tab==="By Domain"||tab==="Drilldown") ? "" : "none";
- $("#search").style.display = (tab==="By Age"||tab==="By Domain"||tab==="Drilldown"||tab==="Family Decisions") ? "" : "none";
- if((tab==="Media Guide"||tab==="Play & Toys")){
-  domainControl.style.display="none"; search.style.display="none";
-  const view=localStorage.getItem("mediaView")||"age";
-  ageControl.style.display=view==="age"?"":"none";
-  const switcher='<div class="controls"><button id="mediaAge" class="'+(view==='age'?'active':'')+'">Age Guide</button><button id="mediaTier" class="'+(view==='tiers'?'active':'')+'">Media Tiers</button></div>';
-  if(view==="tiers"){
-    content.innerHTML=switcher+'<div class="section"><h2>Media Tiers</h2><p class="sub"><strong>We tier activities, not franchises.</strong> Content, context, child and usage can move the same media up or down. Social connection, creativity, agency, problem-solving, sustained attention, reading/narrative, mastery and meaningful choice tend to move an activity upward. Passivity, endlessness, algorithmic optimization, FOMO, compulsive rewards, monetization pressure and displacement of sleep/relationships/physical activity tend to move it downward.</p><p class="sub">Genre matters, but less than design and context: Zelda is typically richer than a straightforward action game, but a family Mario Kart tournament can be S-tier family time. A child who loves mastering Mario is not better served by being assigned a puzzle game merely because it looks educational.</p></div><div class="grid">'+mediaTiers.map(([tier,name,why,examples])=>'<div class="card"><h3>'+tier+' — '+name+'</h3><p>'+why+'</p><div class="meta">Examples</div><p>'+examples+'</p></div>').join('')+'</div>';
-  } else {
-    const guide=mediaGuide[a];
-    content.innerHTML=switcher+'<div class="section"><h2>Media Guide — '+a+'</h2><p class="sub">Examples, not a curriculum. Age is a starting point; comprehension, emotional maturity, motor skill, frustration tolerance and family context can move different media at different speeds.</p></div>'+Object.entries(guide).map(([kind,rows])=>'<div class="section"><h2>'+kind+'</h2><div class="grid">'+rows.map(([level,text])=>'<div class="card '+(level==='Great now'?'now':level==='Stretch together'?'soon':'later')+'"><div class="meta">'+level+'</div><p>'+text+'</p></div>').join('')+'</div></div>').join('');
+let syncing=false;
+async function sync(){
+  if(!cfg.url||!cfg.key||syncing)return;
+  const pending=entries.filter(e=>!e.synced); if(!pending.length)return;
+  syncing=true;
+  try{
+    await post({action:"append",entries:pending.map(({synced,...e})=>e)});
+    pending.forEach(e=>e.synced=true); save(LS.entries,entries); render();
+  }catch(err){console.warn(err)}
+  syncing=false;
+}
+async function pullRecent(){
+  if(!cfg.url||!cfg.key)return;
+  try{
+    const r=await fetch(cfg.url+"?action=recent&days=7&key="+encodeURIComponent(cfg.key));
+    const j=await r.json(); if(!j.ok)return;
+    const have=new Set(entries.map(e=>e.id));
+    j.entries.forEach(e=>{if(!have.has(e.id)){e.synced=true;entries.push(e)}});
+    entries.sort((a,b)=>new Date(a.t)-new Date(b.t)); save(LS.entries,entries); render();
+  }catch(e){console.warn(e)}
+}
+
+// ===================== Time helpers =====================
+const pad=n=>String(n).padStart(2,"0");
+function fmt(d){d=new Date(d);let h=d.getHours(),m=d.getMinutes();const ap=h>=12?"pm":"am";h=h%12||12;return h+":"+pad(m)+" "+ap}
+function fmtHM(hm){const [h,m]=hm.split(":").map(Number);const d=new Date();d.setHours(h,m,0,0);return fmt(d)}
+function minsOf(hm){const [h,m]=hm.split(":").map(Number);return h*60+m}
+function nowMins(){const d=new Date();return d.getHours()*60+d.getMinutes()}
+function dur(m){m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(h+"h"+(r?" "+r+"m":"")):r+"m"}
+function localInput(d){d=new Date(d);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())}
+// A "day" runs 5am to 5am, so night wakes count toward the evening before.
+function dayKey(t){const d=new Date(t);d.setHours(d.getHours()-5);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+const todayKey=()=>dayKey(new Date());
+const todays=()=>entries.filter(e=>dayKey(e.t)===todayKey());
+
+// Derive sleep state from the latest sleep/wake entry.
+function sleepState(){
+  const s=entries.filter(e=>e.type==="sleep"||e.type==="wake");
+  const last=s[s.length-1]; return last?{asleep:last.type==="sleep",since:new Date(last.t)}:null;
+}
+function lastFeed(){const f=entries.filter(e=>e.type==="feed");return f.length?new Date(f[f.length-1].t):null}
+function napsToday(){
+  const out=[];let start=null;
+  todays().forEach(e=>{
+    if(e.type==="sleep"&&!/night/i.test(e.detail||""))start=new Date(e.t);
+    if(e.type==="wake"&&start){out.push({start,end:new Date(e.t)});start=null}
+  });
+  return out;
+}
+
+// ===================== Views =====================
+let tab="today";
+const TAG={sleep:"Sleep",feed:"Feed",solids:"Solids",routine:"Routine",night:"Night"};
+
+function viewToday(){
+  const nm=nowMins();
+  let idx=-1; PLAN.blocks.forEach((b,i)=>{if(b.kind!=="night"&&minsOf(b.at)<=nm)idx=i});
+  if(nm<300||nm>=minsOf("19:10")) idx=PLAN.blocks.length-1;
+  const atNight=idx===PLAN.blocks.length-1; const nextB=atNight?PLAN.blocks[0]:PLAN.blocks[idx+1];
+  // Adaptive "next sleep" from today's real wake times
+  const st=sleepState(), naps=napsToday();
+  let nextSleep="";
+  if(st&&!st.asleep&&dayKey(st.since)===todayKey()){
+    const n=Math.min(naps.length,3);
+    const at=new Date(st.since.getTime()+PLAN.windows[n]*60000);
+    let label=n<3?("Nap "+(n+1)):"Bedtime";
+    if(n<3&&at.getHours()*60+at.getMinutes()>=minsOf("18:00")) label="Bedtime (skip the nap, go a little early)";
+    nextSleep=`<p><strong>${label} around ${fmt(at)}</strong> <span class="muted">· awake since ${fmt(st.since)}</span></p>`;
+    if(n===3) nextSleep+=`<p class="small muted">Short naps today? Bedtime can come 15–30 min earlier.</p>`;
+  } else if(st&&st.asleep&&dayKey(st.since)===todayKey()){
+    nextSleep=`<p><strong>Asleep since ${fmt(st.since)}</strong> <span class="muted">· ${dur((Date.now()-st.since)/60000)} so far</span></p>`;
   }
-  document.getElementById("mediaAge").onclick=()=>{localStorage.setItem("mediaView","age");render()};
-  document.getElementById("mediaTier").onclick=()=>{localStorage.setItem("mediaView","tiers");render()};
-  return;
+  const lf=lastFeed();
+  const napMins=naps.reduce((a,n)=>a+(n.end-n.start)/60000,0);
+  return `
+  ${statusBanner()}
+  <div class="card next">
+    <div class="muted small">${atNight?"Overnight · next up":"Up next"} · ${fmtHM(nextB.at)}</div>
+    <div class="big">${esc(nextB.title)}</div>
+    ${nextSleep}
+    <p class="small muted">${lf?"Last fed "+fmt(lf)+" ("+dur((Date.now()-lf)/60000)+" ago)":"No feeds logged yet today"}${naps.length?" · "+naps.length+" nap"+(naps.length>1?"s":"")+", "+dur(napMins)+" total":""}</p>
+    <div class="grid2" style="margin-top:10px">${quickButtons(true)}</div>
+  </div>
+  <div class="card">
+    <h2>Target day</h2>
+    <p class="small muted">Built around a 7:00 wake. If he wakes earlier or later, shift by the same amount, and trust the "Up next" times above, which follow what we log.</p>
+    ${PLAN.blocks.map((b,i)=>`<div class="row ${i===idx?"now":i<idx?"past":""}"><div class="t">${b.kind==="night"?"Night":fmtHM(b.at)}</div><div class="d"><span class="tag ${b.kind==="night"?"sleep":b.kind}">${TAG[b.kind]}</span>${esc(b.title)}${b.note?`<small>${esc(b.note)}</small>`:""}</div></div>`).join("")}
+  </div>`;
 }
-if(tab==="Play & Toys"){const rows=toyGuide[a]||toyGuide["3–5"];return '<section class="hero"><h2>Play & Toys</h2><p><strong>Prefer toys that create play over toys that mainly perform or encourage acquiring more toys.</strong> Open-ended construction is an unusually strong default, but childhood fun does not need to justify itself as educational.</p></section><section class="grid">'+rows.map(x=>'<article class="card"><h3>'+x[0]+'</h3><p>'+x[1]+'</p></article>').join('')+'</section><section><h2>Family toy principles</h2><div class="grid">'+toyPrinciples.map(x=>'<article class="card"><h3>'+x[0]+'</h3><p>'+x[1]+'</p></article>').join('')+'</div></section>';}
-if(tab==="Principles"){
-   html=`<div class="section"><h2>Family principles <span class="pill">Agreed</span></h2><p class="sub">Mom and Dad aligned on these principles. They are the shared defaults for interpreting the roadmap, while the actual child and future circumstances still shape implementation.</p><div class="card">${principles.map((p,i)=>`<div class="principle"><b>${i+1}. ${p[0]}</b><br>${p[1]}</div>`).join("")}</div></div>`;
- } else if(tab==="Family Decisions"){
-   const q=$("#search").value.toLowerCase();
-   const dec=items.filter(x=>x[3]==="Discuss later"||x[3]==="Proposed").filter(x=>!q||x.join(" ").toLowerCase().includes(q));
-   html=`<div class="section"><h2>Not canon yet</h2><p class="sub">These are working proposals or future decisions. They are here to support a Mom-and-Dad conversation, not settle it.</p><div class="grid">${dec.slice(0,30).map(x=>card(x,x[3]==="Discuss later"?"discuss":"")).join("")}</div></div>`;
- } else if(tab==="Drilldown"){
-   const ageTitle=a, domainTitle=d;
-   const custom = readiness[a+"|"+d];
-   html=`<div class="section"><h2>Drilldown · ${ageTitle} · ${domainTitle}</h2>
-   <p class="sub">This view uses the intersection of the selected age and domain. Age establishes the default; demonstrated skill, maturity, experience and the consequences of failure determine whether something can move earlier—or should wait.</p></div>`;
-   if(custom) {
-     html+=ready(d);
-   } else {
-     html+=`<div class="section card"><h2>Not implemented yet</h2>
-       <p>This age/domain combination does not yet have a specialized readiness drilldown. The normal roadmap guidance still applies, but we haven't written useful <b>Right Now / If Ready / Together / Wait</b> distinctions for this domain yet.</p>
-       <p class="meta">Better to mark this honestly than fill the roadmap with generic boilerplate.</p></div>`;
-   }
- } else if(tab==="By Domain"){
-   const q=$("#search").value.toLowerCase();
-   // Domain view intentionally ignores the shared age state: one domain across ALL age bands.
-   const data=items.filter(x=>x[1]===d&&(!q||x.join(" ").toLowerCase().includes(q)));
-   html=`<div class="section"><h2>${d} across childhood</h2><p class="sub">This view follows one domain across every age band. The stored age selection is used only when you switch to By Age or Drilldown.</p><div class="grid">${data.map(x=>card(x)).join("")||'<div class="empty">No matching items.</div>'}</div></div>`;
- } else if(tab==="By Age"){
-   const q=$("#search").value.toLowerCase();
-   // Age view intentionally ignores the shared domain state: one age across ALL domains.
-   const data=items.filter(x=>x[0]===a&&(!q||x.join(" ").toLowerCase().includes(q)));
-   html=`<div class="section"><h2>Age ${a}</h2><p class="sub">This view shows every roadmap domain for the selected age band. The stored domain selection is used only when you switch to By Domain or Drilldown.</p><div class="grid">${data.map(x=>card(x)).join("")||'<div class="empty">No matching items.</div>'}</div></div>`;
- } else {
-   const todayAge="0–1";
-   let data=items.filter(x=>x[0]===todayAge); const now=data.filter(x=>x[4]==="now"),later=data.filter(x=>x[4]==="later");
-   const next=ages[ages.indexOf(todayAge)+1], soon=next?items.filter(x=>x[0]===next).slice(0,6):[];
-   html=`<div class="section"><h2>What matters now · ${todayAge}</h2><div class="grid">${now.map(x=>card(x,"now")).join("")||'<div class="empty">No matching items.</div>'}</div></div>
-   <div class="section"><h2>Coming next</h2><div class="grid">${soon.map(x=>card(x,"soon")).join("")||'<div class="empty">No next-stage items.</div>'}</div></div>
-   <div class="section"><h2>Not yet / no need to rush</h2><div class="grid">${later.map(x=>card(x,"later")).join("")||`<div class="card later"><h3>Most later-stage responsibilities</h3><p>Use the age and domain views when you're curious; they don't need attention yet.</p></div>`}</div></div>`;
- }
- $("#content").innerHTML=html;
+
+function quickButtons(compact){
+  const st=sleepState(); const asleep=st&&st.asleep;
+  const btns=[
+    asleep?["wake","☀️","Woke up","primary"]:["sleep","😴","Fell asleep","primary"],
+    ["feed","🍼","Milk feed",""],
+    ["solids","🥣","Solids",""],
+    ["nightwake","🌙","Night wake","nightb"]
+  ];
+  if(!compact) btns.push(["note","💬","Note for Claude",""],["rating","⭐","Rate the day",""]);
+  return btns.map(([k,i,l,c])=>`<button class="logbtn ${c}" data-log="${k}"><span>${i}</span>${l}</button>`).join("");
 }
-function ready(d){const key=$("#age").value+"|"+d; const rows=readiness[key]; return `<div class="section readiness card"><h2>Readiness drilldown · ${$("#age").value} · ${d}</h2><div class="grid">${rows.map(r=>`<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join("")}</div><p class="meta">Age establishes the default → actual child modifies readiness → parents choose the implementation.</p></div>`}
-init();
-</script></body></html>
+
+function viewLog(){
+  return `${statusBanner()}
+  <div class="card"><h2>Quick log</h2><p class="small muted">Tap, adjust the time if it was earlier, save. A rough log is much better than none.</p>
+  <div class="grid2" style="margin-top:8px">${quickButtons(false)}</div></div>
+  <div class="card"><h2>Today so far</h2>${entryList(todays().slice().reverse(),true)||'<p class="muted">Nothing logged yet today.</p>'}</div>`;
+}
+
+function viewNight(){
+  const lf=lastFeed(); const since=lf?(Date.now()-lf)/60000:null; const h=new Date().getHours();
+  return `
+  <div class="card nightcard">
+    <h2>He's awake. Feed or soothe?</h2>
+    <p class="muted">${lf?"Last fed at "+fmt(lf)+", "+dur(since)+" ago.":"No feed logged yet. Log the bedtime feed so this can help."}</p>
+    <div class="answer" id="nightAnswer">${nightAdvice(since,h)}</div>
+    <div class="grid2" style="margin-top:12px">
+      <button class="logbtn" data-log="nightwake" style="background:#ffffff1f;color:#fff;border-color:#ffffff33"><span>🌙</span>Log this wake</button>
+      <button class="logbtn" data-log="feed" style="background:#ffffff1f;color:#fff;border-color:#ffffff33"><span>🍼</span>Log a feed</button>
+    </div>
+  </div>
+  <div class="card"><h2>The night plan</h2>
+  <ul class="tight">
+    <li><strong>Goal for now:</strong> one feed a night, ideally after midnight.</li>
+    <li><strong>Before midnight, or under ~4 hours since he ate:</strong> soothe first. Wait a minute or two (babies often fuss and resettle), then shush, pat, offer the pacifier, pick up and put back down when calm. Give it about 10 minutes.</li>
+    <li><strong>Still upset after 10 minutes, or it's after midnight:</strong> feed. That's not failure. Keep it boring: dim light, no talking or play, diaper only if needed, back in the crib right after.</li>
+    <li><strong>After the one feed:</strong> soothe the same way for later wakes. If he's truly hungry, feed him. We're nudging, not withholding.</li>
+    <li><strong>Before 6:00 am:</strong> still night. Keep it dark and quiet. Start the day between 6:30 and 7:00 even after a rough night.</li>
+    <li><strong>No crying it out.</strong> Someone always responds. The change is <em>what</em> we respond with first.</li>
+  </ul></div>
+  <div class="card"><h2>About bringing him into bed</h2>
+  <p>The safest spot for a baby this age, per the AAP, is his own crib or bassinet next to your bed: on his back, firm flat mattress, nothing else in it. Bed-sharing raises the risk of sleep-related death, especially when a parent is exhausted. Moving the crib right beside Sam's side can keep the comfort of being close at 3 am.</p></div>`;
+}
+function nightAdvice(since,h){
+  if(since==null) return "Soothe first for about 10 minutes. If he's still upset, feed him.";
+  const beforeMidnight = h>=17;
+  if(beforeMidnight && since<240) return "<strong>Soothe first.</strong> It's before midnight and he ate "+dur(since)+" ago. Try 10 minutes of shush, pat, pacifier, pick up and put down. Still upset after that? Feed him, calmly.";
+  if(!beforeMidnight && h<6 && since<180) return "<strong>Soothe first.</strong> He ate "+dur(since)+" ago, so this probably isn't hunger. Try 10 minutes of settling. If he's still upset, a short feed is OK.";
+  if(h>=0&&h<6) return "<strong>Feeding is fine.</strong> It's been "+dur(since)+". Keep it dark, quiet and short, then straight back to the crib.";
+  return "<strong>Feeding is fine.</strong> It's been "+dur(since)+" since he ate. Keep it calm and boring.";
+}
+
+function viewHistory(){
+  const days={}; entries.forEach(e=>{(days[dayKey(e.t)]=days[dayKey(e.t)]||[]).push(e)});
+  const keys=Object.keys(days).sort().reverse().slice(0,14);
+  if(!keys.length) return `${statusBanner()}<div class="card"><p class="muted">No entries yet. Logs show up here, and come to Claude once logging is set up.</p></div>`;
+  return statusBanner()+keys.map(k=>{
+    const list=days[k]; const nw=list.filter(e=>e.type==="nightwake").length; const nf=list.filter(e=>{const h=new Date(e.t).getHours();return e.type==="feed"&&(h<6||h>=20)}).length;
+    const d=new Date(k+"T12:00");
+    return `<div class="card"><div class="dayhead">${d.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}</div>
+    <p class="small muted">${nw} night wake${nw===1?"":"s"} · ${nf} night feed${nf===1?"":"s"}</p>${entryList(list.slice().reverse(),true)}</div>`;
+  }).join("");
+}
+function describe(e){
+  const map={sleep:"😴 Asleep",wake:"☀️ Awake",feed:"🍼 Milk feed",solids:"🥣 Solids",nightwake:"🌙 Night wake",note:"💬 Note",rating:"⭐ Day rated"};
+  return `<strong>${map[e.type]||esc(e.type)}</strong>${e.detail?" · "+esc(e.detail):""}${e.note?`<div class="small">${esc(e.note)}</div>`:""}<div class="small muted">${e.who?esc(e.who)+" · ":""}${e.synced?"sent":"saved on this phone"}</div>`;
+}
+function entryList(list,del){return list.map(e=>`<div class="entry"><div class="t">${fmt(e.t)}</div><div class="d">${describe(e)}</div>${del?`<button class="x" data-del="${e.id}" aria-label="Remove">×</button>`:""}</div>`).join("")}
+
+function viewPlan(){
+  return `<div class="card"><h2>Why this plan</h2>
+  <p>Theodore is just over 5 months. Most babies this age do best with <strong>3 naps</strong> and about <strong>2 to 2¼ hours awake</strong> between sleeps. Short naps and a long stretch awake before bed can leave a baby overtired, which tends to mean more night waking and early mornings.</p>
+  <ul class="tight">
+    <li><strong>Bedtime feed moves earlier and before the bath,</strong> so he's awake enough to take a full feed instead of a sleepy snack. That's the main lever for pushing the night feed later.</li>
+    <li><strong>Bedtime is 7:00–7:15</strong>, earlier on short-nap days.</li>
+    <li><strong>The night feed moves past midnight</strong> by soothing first earlier in the night, never by leaving him to cry.</li>
+    <li><strong>Short naps get 10 minutes</strong> of resettling before we call them done. Naps often lengthen on their own around 5–6 months.</li>
+    <li><strong>Solids stay small and fun.</strong> 1–2 times a day after milk. Keep offering peanut regularly (it's in the yogurt already, nice).</li>
+  </ul></div>
+  <div class="card"><h2>How we'll adjust it</h2>
+  <p>Log what happens, even roughly, and leave notes. Claude reads the log and suggests changes, one at a time, about once a week, so we can tell what's working.</p>
+  <p class="small muted">Plan ${esc(PLAN.version)}</p></div>
+  <div class="card"><h2>Check with the pediatrician if</h2>
+  <ul class="tight"><li>He seems hungry all the time, or weight gain has been a concern.</li><li>Snoring, pauses in breathing, or very restless sleep.</li><li>Anything about his sleep or feeding worries you.</li></ul></div>`;
+}
+
+function statusBanner(){
+  const pending=entries.filter(e=>!e.synced).length;
+  if(!cfg.url||!cfg.key) return `<div class="status warn">Logs are saved on this phone only. <a href="#" data-settings>Set up logging</a> so they reach Claude.</div>`;
+  if(pending) return `<div class="status warn">${pending} entr${pending===1?"y":"ies"} waiting to send. They'll go when there's a connection.</div>`;
+  return `<div class="status ok">Logging is on. Entries go to the family log Claude reads.</div>`;
+}
+
+// ===================== Log sheets =====================
+function openSheet(html){$("#panel").innerHTML=html;$("#sheet").classList.add("open")}
+function closeSheet(){$("#sheet").classList.remove("open")}
+function chips(name,opts,multi){return `<div class="chips" data-chips="${name}" data-multi="${multi?1:0}">${opts.map(o=>`<button type="button" class="chip" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}
+function whoField(){return `<label>Who's logging</label>${chips("who",["Lois","Sam"])}`}
+
+const FORMS={
+  sleep:{title:"Fell asleep",body:()=>`<label>Kind</label>${chips("kind",[ (nowMins()>=minsOf("18:30")||nowMins()<300)?"Night":"Nap", (nowMins()>=minsOf("18:30")||nowMins()<300)?"Nap":"Night" ])}<label>Where</label>${chips("where",["Crib","Stroller / carrier","Car","Contact nap"])}`,
+    build:v=>({type:"sleep",detail:[v.kind||"",v.where||""].filter(Boolean).join(", ")})},
+  wake:{title:"Woke up",body:()=>`<label>How did he wake?</label>${chips("mood",["Happy","Fussy","Crying"])}`,build:v=>({type:"wake",detail:v.mood||""})},
+  feed:{title:"Milk feed",body:()=>`<label>How much?</label>${chips("amt",["Full feed","Partial","Snack / sleepy"])}<label>Ounces, if bottle (optional)</label><input id="f_oz" inputmode="decimal" placeholder="e.g. 5">`,
+    build:v=>({type:"feed",detail:[v.amt||"",$("#f_oz").value?$("#f_oz").value+" oz":""].filter(Boolean).join(", ")})},
+  solids:{title:"Solids",body:()=>`<label>What (tap any)</label>${chips("food",["Yogurt","Oatmeal","Peanut powder","Fruit","Veggie"],true)}<label>How did it go?</label>${chips("took",["Loved it","Some","Refused"])}`,
+    build:v=>({type:"solids",detail:[v.food||"",v.took||""].filter(Boolean).join(" · ")})},
+  nightwake:{title:"Night wake",body:()=>`<label>What settled him?</label>${chips("how",["Resettled himself","Soothing","Fed","Brought into bed","Didn't settle"])}<label>Roughly how long was he up?</label>${chips("len",["<10 min","10–30 min","30–60 min","1 hr+"])}`,
+    build:v=>({type:"nightwake",detail:[v.how||"",v.len||""].filter(Boolean).join(", ")})},
+  note:{title:"Note for Claude",body:()=>`<p class="small muted">Anything: what's working, what isn't, questions, ideas. Claude reads these when adjusting the plan.</p><textarea id="f_note" placeholder="e.g. Nap 1 was 75 min in the crib! Bedtime feed before bath went much better."></textarea>`,
+    build:()=>({type:"note",note:$("#f_note").value.trim()}),need:()=>$("#f_note").value.trim()?"":"Write a note first"},
+  rating:{title:"How did today go?",body:()=>`<label>Overall</label>${chips("stars",["1 rough","2","3 okay","4","5 great"])}<label>Anything to add? (optional)</label><textarea id="f_note"></textarea>`,
+    build:v=>({type:"rating",detail:v.stars||"",note:$("#f_note").value.trim()}),need:v=>v.stars?"":"Pick a rating"}
+};
+function openLog(kind){
+  const f=FORMS[kind];
+  openSheet(`<h2 style="margin:0 0 6px">${f.title}</h2>${f.body()}<label>When</label><input type="datetime-local" id="f_time" value="${localInput(new Date())}">${whoField()}${kind==="note"||kind==="rating"?"":'<label>Note (optional)</label><input id="f_extra" placeholder="Anything worth knowing">'}<div class="actions"><button data-close>Cancel</button><button class="go" data-save="${kind}">Save</button></div>`);
+  const w=$('[data-chips="who"]'); if(cfg.who) w.querySelector(`[data-v="${cfg.who}"]`)?.classList.add("on");
+  if(kind==="sleep") $('[data-chips="kind"] .chip').classList.add("on");
+}
+function chipValues(){const v={};document.querySelectorAll("#panel [data-chips]").forEach(g=>{const on=[...g.querySelectorAll(".chip.on")].map(c=>c.dataset.v);v[g.dataset.chips]=on.join(", ")});return v}
+function saveLog(kind){
+  const f=FORMS[kind], v=chipValues();
+  const err=f.need&&f.need(v); if(err){toast(err);return}
+  const e=f.build(v); e.t=new Date($("#f_time").value||Date.now()).toISOString();
+  const extra=$("#f_extra")?.value.trim(); if(extra) e.note=(e.note?e.note+" · ":"")+extra;
+  if(v.who){cfg.who=v.who;save(LS.cfg,cfg)} e.who=v.who||cfg.who||"";
+  addEntry(e); closeSheet(); toast("Saved"+(cfg.url?"":" on this phone"));
+}
+
+function openSettings(){
+  openSheet(`<h2 style="margin:0 0 6px">Logging settings</h2>
+  <p class="small muted">Entries go to a private Google Sheet that Claude reads. Sam sets this up once; then a setup link fills these in on any phone.</p>
+  <label>Log address</label><input id="s_url" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec">
+  <label>Family passcode</label><input id="s_key" value="${esc(cfg.key)}" autocomplete="off">
+  ${whoField()}
+  <div class="actions"><button data-close>Close</button><button class="go" id="s_save">Save</button></div>
+  <p class="small muted" style="margin-top:14px">${entries.length} entries on this phone. <a href="#" id="s_export">Download them as a file</a></p>`);
+  if(cfg.who) $('[data-chips="who"]').querySelector(`[data-v="${cfg.who}"]`)?.classList.add("on");
+}
+
+// ===================== Wiring =====================
+function render(){
+  const v={today:viewToday,log:viewLog,night:viewNight,history:viewHistory,plan:viewPlan}[tab];
+  $("#app").innerHTML=v();
+  document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+}
+document.addEventListener("click",ev=>{
+  const t=ev.target.closest("button,a"); if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;render();scrollTo(0,0);if(tab==="history")pullRecent();return}
+  if(t.dataset.log){openLog(t.dataset.log);return}
+  if(t.dataset.save){saveLog(t.dataset.save);return}
+  if(t.dataset.del){removeEntry(t.dataset.del);return}
+  if(t.hasAttribute("data-close")){closeSheet();return}
+  if(t.classList.contains("chip")){const g=t.parentElement;if(g.dataset.multi!=="1")g.querySelectorAll(".chip").forEach(c=>c!==t&&c.classList.remove("on"));t.classList.toggle("on");return}
+  if(t.id==="openSettings"||t.hasAttribute("data-settings")){ev.preventDefault();openSettings();return}
+  if(t.id==="s_save"){cfg.url=$("#s_url").value.trim();cfg.key=$("#s_key").value.trim();const v=chipValues();if(v.who)cfg.who=v.who;save(LS.cfg,cfg);closeSheet();toast("Saved");sync();pullRecent();render();return}
+  if(t.id==="s_export"){ev.preventDefault();const b=new Blob([JSON.stringify(entries,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="theodore-log.json";a.click();return}
+});
+$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
+window.addEventListener("online",sync);
+setInterval(()=>{if(tab==="today"||tab==="night")render()},60000);
+render(); sync(); pullRecent();
+</script>
+</body>
+</html>
