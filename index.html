@@ -236,9 +236,16 @@ function viewToday(){
     <h2>Target day</h2>
     <p class="small muted">Built around a 7:00 wake. If he wakes earlier or later, shift by the same amount, and trust the "Up next" times above, which follow what we log.</p>
     ${PLAN.blocks.map((b,i)=>`<div class="row ${i===idx?"now":i<idx?"past":""}"><div class="t">${b.kind==="night"?"Night":fmtHM(b.at)}</div><div class="d"><span class="tag ${b.kind==="night"?"sleep":b.kind}">${TAG[b.kind]}</span>${esc(b.title)}${b.note?`<small>${esc(b.note)}</small>`:""}</div></div>`).join("")}
-  </div>`;
+  </div>
+  ${feedbackCard(false)}`;
 }
 
+function feedbackCard(showList){
+  const fb=entries.filter(e=>e.type==="feedback").slice(-5).reverse();
+  return `<div class="card"><h2>Something to improve?</h2><p class="small muted">Tell Claude what isn't working, in the plan or on this site.</p>
+  <div class="actions" style="justify-content:flex-start"><button class="go" data-log="feedback">💡 Tell Claude</button></div>
+  ${showList&&fb.length?`<p class="small muted" style="margin-top:12px">Recent comments</p>${entryList(fb,false)}`:""}</div>`;
+}
 function quickButtons(compact){
   const st=sleepState(); const asleep=st&&st.asleep;
   const btns=[
@@ -322,13 +329,13 @@ function viewHistory(){
   }).join("")+(all.length>histDays?`<div class="actions"><button id="moreDays">Show 14 more days</button></div>`:"");
 }
 function describe(e){
-  const map={sleep:"😴 Asleep",wake:"☀️ Awake",feed:"🍼 Milk feed",solids:"🥣 Solids",nightwake:"🌙 Night wake",note:"💬 Note",rating:"⭐ Day rated"};
+  const map={sleep:"😴 Asleep",wake:"☀️ Awake",feed:"🍼 Milk feed",solids:"🥣 Solids",nightwake:"🌙 Night wake",note:"💬 Note",rating:"⭐ Day rated",feedback:"💡 For Claude"};
   return `<strong>${map[e.type]||esc(e.type)}</strong>${e.detail?" · "+esc(e.detail):""}${e.note?`<div class="small">${esc(e.note)}</div>`:""}<div class="small muted">${e.who&&e.who!=="Huckleberry"?esc(e.who)+" · ":""}${e.who==="Huckleberry"?"from Huckleberry":e.synced?"sent":"saved on this phone"}</div>`;
 }
 function entryList(list,del){return list.map(e=>`<div class="entry"><div class="t">${fmt(e.t)}</div><div class="d">${describe(e)}</div>${del&&e.who!=="Huckleberry"?`<button class="x" data-del="${esc(e.id)}" aria-label="Remove">×</button>`:""}</div>`).join("")}
 
 function viewPlan(){
-  return `<div class="card"><h2>Why this plan</h2>
+  return `${feedbackCard(true)}<div class="card"><h2>Why this plan</h2>
   <p>Theodore is just over 5 months. Most babies this age do best with <strong>3 naps</strong> and about <strong>2 to 2¼ hours awake</strong> between sleeps. Short naps and a long stretch awake before bed can leave a baby overtired, which tends to mean more night waking and early mornings.</p>
   <ul class="tight">
     <li><strong>Feed first, then bath and book.</strong> We'd been doing bath, book, then feed, so he was often too sleepy to eat much and fell asleep feeding. Feeding first, while he's still alert, means a fuller feed and practice falling asleep in the crib. That's the main lever for pushing the night feed later.</li>
@@ -369,12 +376,14 @@ const FORMS={
     build:v=>({type:"nightwake",detail:[v.how||"",v.len||""].filter(Boolean).join(", ")})},
   note:{title:"Note for Claude",body:()=>`<p class="small muted">Anything: what's working, what isn't, questions, ideas. Claude reads these when adjusting the plan.</p><textarea id="f_note" placeholder="e.g. Nap 1 was 75 min in the crib! Bedtime feed before bath went much better."></textarea>`,
     build:()=>({type:"note",note:$("#f_note").value.trim()}),need:()=>$("#f_note").value.trim()?"":"Write a note first"},
+  feedback:{title:"Tell Claude what to improve",body:()=>`<p class="small muted">What isn't working, what you'd change, or a question. It goes straight to Claude, who reads these before changing the plan or the site.</p><label>About (optional)</label>${chips("about",["The schedule","Naps","Nights","Feeding","Solids","This site"],true)}<label>Your comment</label><textarea id="f_note" placeholder="e.g. The 9:00 nap is too early, he's not tired yet. Or: I'd like a bigger button for night wakes."></textarea>`,
+    build:v=>({type:"feedback",detail:v.about||"",note:$("#f_note").value.trim()}),need:()=>$("#f_note").value.trim()?"":"Write your comment first"},
   rating:{title:"How did today go?",body:()=>`<label>Overall</label>${chips("stars",["1 rough","2","3 okay","4","5 great"])}<label>Anything to add? (optional)</label><textarea id="f_note"></textarea>`,
     build:v=>({type:"rating",detail:v.stars||"",note:$("#f_note").value.trim()}),need:v=>v.stars?"":"Pick a rating"}
 };
 function openLog(kind){
   const f=FORMS[kind];
-  openSheet(`<h2 style="margin:0 0 6px">${f.title}</h2>${f.body()}<label>When</label><input type="datetime-local" id="f_time" value="${localInput(new Date())}">${whoField()}${kind==="note"||kind==="rating"?"":'<label>Note (optional)</label><input id="f_extra" placeholder="Anything worth knowing">'}<div class="actions"><button data-close>Cancel</button><button class="go" data-save="${kind}">Save</button></div>`);
+  openSheet(`<h2 style="margin:0 0 6px">${f.title}</h2>${f.body()}<label>When</label><input type="datetime-local" id="f_time" value="${localInput(new Date())}">${whoField()}${kind==="note"||kind==="rating"||kind==="feedback"?"":'<label>Note (optional)</label><input id="f_extra" placeholder="Anything worth knowing">'}<div class="actions"><button data-close>Cancel</button><button class="go" data-save="${kind}">Save</button></div>`);
   const w=$('[data-chips="who"]'); if(cfg.who) w.querySelector(`[data-v="${cfg.who}"]`)?.classList.add("on");
   if(kind==="sleep") $('[data-chips="kind"] .chip').classList.add("on");
 }
