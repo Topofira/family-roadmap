@@ -262,6 +262,7 @@ function viewToday(){
     ${nextSleep}
     <p class="small muted">${lf&&(Date.now()-lf)/60000<=360?"Last fed "+fmt(lf)+" ("+dur((Date.now()-lf)/60000)+" ago)":lf?"No milk feed logged since "+fmt(lf):"No milk feeds logged yet"}${naps.length?" · "+naps.length+" nap"+(naps.length>1?"s":"")+", "+dur(napMins)+" total":""}</p>
     <div class="grid2" style="margin-top:10px">${quickButtons(true)}</div>
+    ${st&&st.asleep?"":`<p class="small" style="margin-top:8px"><a href="#" data-log="nap">Forgot to start a nap? Log the whole nap</a></p>`}
   </div>
   <div class="card">
     <h2>${isSun?"Sunday plan":"Target day"}</h2>
@@ -280,12 +281,12 @@ function feedbackCard(showList){
 function quickButtons(compact){
   const st=sleepState(); const asleep=st&&st.asleep;
   const btns=[
-    asleep?["wake","☀️","Woke up","primary"]:["sleep","😴","Fell asleep","primary"],
+    asleep?["wake","☀️",(/night/i.test((entries.filter(e=>e.type==="sleep"&&e.who!=="Huckleberry").slice(-1)[0]||{}).detail||"")?"Woke up":"Nap done"),"primary"]:["sleep","😴","Fell asleep","primary"],
     ["feed","🍼","Milk feed",""],
     ["solids","🥣","Solids",""],
     ["nightwake","🌙","Night wake","nightb"]
   ];
-  if(!compact) btns.push(["note","💬","Note for Claude",""],["rating","⭐","Rate the day",""]);
+  if(!compact) btns.push(["nap","🛌","Log a whole nap",""],["note","💬","Note for Claude",""],["rating","⭐","Rate the day",""]);
   return btns.map(([k,i,l,c])=>`<button class="logbtn ${c}" data-log="${k}"><span>${i}</span>${l}</button>`).join("");
 }
 
@@ -412,7 +413,11 @@ function whoField(){return `<label>Who's logging</label>${chips("who",["Lois","S
 const FORMS={
   sleep:{title:"Fell asleep",body:()=>`<label>Kind</label>${chips("kind",[ (nowMins()>=minsOf("18:30")||nowMins()<300)?"Night":"Nap", (nowMins()>=minsOf("18:30")||nowMins()<300)?"Nap":"Night" ])}<label>Where</label>${chips("where",["Held","Crib","Stroller / carrier","Car"])}`,
     build:v=>({type:"sleep",detail:[v.kind||"",v.where||""].filter(Boolean).join(", ")})},
-  wake:{title:"Woke up",body:()=>`<label>How did he wake?</label>${chips("mood",["Happy","Fussy","Crying"])}`,build:v=>({type:"wake",detail:v.mood||""})},
+  nap:{title:"Log a whole nap",whenLabel:"Woke up at",body:()=>{const st=sleepState();const start=st&&st.asleep?st.since:new Date(Date.now()-45*60000);
+      return `<p class="small muted">For a nap you didn't start a timer for. Change either time if needed.</p><label>Fell asleep at</label><input type="datetime-local" id="f_start" value="${localInput(start)}"><label>Where</label>${chips("where",["Held","Crib","Stroller / carrier","Car"])}`},
+    build:v=>({type:"sleep",detail:["Nap",v.where||""].filter(Boolean).join(", ")}),pair:true,
+    need:()=>{const a=new Date($("#f_start").value),b=new Date($("#f_time").value||Date.now());return isNaN(a)?"Add when he fell asleep":a>=b?"Fell asleep has to be before woke up":(b-a)>5*3600e3?"That's over 5 hours, check the times":""}},
+  wake:{title:"Woke up",whenLabel:"Woke up at",body:()=>`<label>How did he wake?</label>${chips("mood",["Happy","Fussy","Crying"])}`,build:v=>({type:"wake",detail:v.mood||""})},
   feed:{title:"Milk feed",body:()=>`<label>How much?</label>${chips("amt",["Full feed","Partial","Snack / sleepy"])}<label>Ounces, if bottle (optional)</label><input id="f_oz" inputmode="decimal" placeholder="e.g. 5">`,
     build:v=>({type:"feed",detail:[v.amt||"",$("#f_oz").value?$("#f_oz").value+" oz":""].filter(Boolean).join(", ")})},
   solids:{title:"Solids",body:()=>`<label>What (tap any)</label>${chips("food",["Yogurt","Oatmeal","Peanut powder","Fruit","Veggie"],true)}<label>How did it go?</label>${chips("took",["Loved it","Some","Refused"])}`,
@@ -428,8 +433,10 @@ const FORMS={
 };
 function openLog(kind){
   const f=FORMS[kind];
-  openSheet(`<h2 style="margin:0 0 6px">${f.title}</h2>${f.body()}<label>When</label><input type="datetime-local" id="f_time" value="${localInput(new Date())}">${whoField()}${kind==="note"||kind==="rating"||kind==="feedback"?"":'<label>Note (optional)</label><input id="f_extra" placeholder="Anything worth knowing">'}<div class="actions"><button data-close>Cancel</button><button class="go" data-save="${kind}">Save</button></div>`);
+  const st0=sleepState(); const title=kind==="wake"&&st0&&st0.asleep&&!/night/i.test((entries.filter(e=>e.type==="sleep"&&e.who!=="Huckleberry").slice(-1)[0]||{}).detail||"")?"Nap done":f.title;
+  openSheet(`<h2 style="margin:0 0 6px">${title}</h2>${f.body()}<label>${f.whenLabel||"When"}</label><input type="datetime-local" id="f_time" value="${localInput(new Date())}">${whoField()}${kind==="note"||kind==="rating"||kind==="feedback"?"":'<label>Note (optional)</label><input id="f_extra" placeholder="Anything worth knowing">'}<div class="actions"><button data-close>Cancel</button><button class="go" data-save="${kind}">Save</button></div>`);
   const w=$('[data-chips="who"]'); if(cfg.who) w.querySelector(`[data-v="${cfg.who}"]`)?.classList.add("on");
+  if(kind==="nap") $('[data-chips="where"] .chip').classList.add("on");
   if(kind==="sleep"){ $('[data-chips="kind"] .chip').classList.add("on"); $('[data-chips="where"] .chip').classList.add("on"); }
 }
 function chipValues(){const v={};document.querySelectorAll("#panel [data-chips]").forEach(g=>{const on=[...g.querySelectorAll(".chip.on")].map(c=>c.dataset.v);v[g.dataset.chips]=on.join(", ")});return v}
@@ -439,6 +446,7 @@ function saveLog(kind){
   const e=f.build(v); e.t=new Date($("#f_time").value||Date.now()).toISOString();
   const extra=$("#f_extra")?.value.trim(); if(extra) e.note=(e.note?e.note+" · ":"")+extra;
   if(v.who){cfg.who=v.who;save(LS.cfg,cfg)} e.who=v.who||cfg.who||"";
+  if(f.pair){const w={type:"wake",detail:"",t:e.t,who:e.who}; e.t=new Date($("#f_start").value).toISOString(); entries.push(Object.assign(e,{id:uid(),synced:false})); addEntry(w); closeSheet(); toast("Nap saved"+(cfg.url?"":" on this phone")); return}
   addEntry(e); closeSheet(); toast("Saved"+(cfg.url?"":" on this phone"));
 }
 
@@ -463,7 +471,7 @@ function render(){
 document.addEventListener("click",ev=>{
   const t=ev.target.closest("button,a"); if(!t)return;
   if(t.dataset.tab){tab=t.dataset.tab;render();scrollTo(0,0);if(tab==="history")pullRecent();return}
-  if(t.dataset.log){openLog(t.dataset.log);return}
+  if(t.dataset.log){ev.preventDefault();openLog(t.dataset.log);return}
   if(t.dataset.save){saveLog(t.dataset.save);return}
   if(t.dataset.del){removeEntry(t.dataset.del);return}
   if(t.hasAttribute("data-close")){closeSheet();return}
