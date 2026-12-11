@@ -81,13 +81,17 @@ function doGet(e) {
   const p = e.parameter || {};
   if (!checkKey_(p.key)) return out_({ ok: false, error: 'Wrong passcode' });
   if (p.action !== 'recent') return out_({ ok: true });
-  const days = Math.min(Number(p.days) || 7, 60);
+  const days = Math.min(Number(p.days) || 7, 120);
   const since = Date.now() - days * 86400000;
-  const sh = sheet_();
-  const n = sh.getLastRow() - 1;
-  if (n < 1) return out_({ ok: true, entries: [] });
-  const entries = sh.getRange(2, 1, n, HEADERS.length).getValues()
-    .filter(r => new Date(r[1]).getTime() >= since)
-    .map(r => ({ id: String(r[0]), t: new Date(r[1]).toISOString(), type: r[3], detail: r[4], note: r[5], who: r[6] }));
+  sheet_();
+  // New entries live in "Log"; older history imported from Huckleberry lives in "Huckleberry".
+  const entries = [];
+  ['Log', 'Huckleberry'].forEach(name => {
+    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+    if (!sh || sh.getLastRow() < 2) return;
+    sh.getRange(2, 1, sh.getLastRow() - 1, 7).getValues()
+      .filter(r => r[0] && new Date(r[1]).getTime() >= since)
+      .forEach(r => entries.push({ id: String(r[0]), t: new Date(r[1]).toISOString(), type: r[3], detail: r[4], note: r[5], who: r[6] }));
+  });
   return out_({ ok: true, entries });
 }

@@ -163,7 +163,7 @@ async function sync(){
 async function pullRecent(){
   if(!cfg.url||!cfg.key)return;
   try{
-    const r=await fetch(cfg.url+"?action=recent&days=7&key="+encodeURIComponent(cfg.key));
+    const r=await fetch(cfg.url+"?action=recent&days=90&key="+encodeURIComponent(cfg.key));
     const j=await r.json(); if(!j.ok)return;
     const have=new Set(entries.map(e=>e.id));
     j.entries.forEach(e=>{if(!have.has(e.id)){e.synced=true;entries.push(e)}});
@@ -291,22 +291,41 @@ function nightAdvice(since,h){
   return "<strong>Feeding is fine.</strong> It's been "+dur(since)+" since he ate. Keep it calm and boring.";
 }
 
+let histDays=14;
+function nightSummary(){
+  // Pair each sleep with the next wake to get stretches; group by day (5am to 5am).
+  const out={}; let open=null;
+  entries.forEach(e=>{
+    const k=dayKey(e.t), d=out[k]=out[k]||{feeds:[],longest:0,naps:0,napMins:0};
+    if(e.type==="sleep") open=e;
+    else if(e.type==="wake"&&open){
+      const m=(new Date(e.t)-new Date(open.t))/60000, ok=dayKey(open.t), od=out[ok]=out[ok]||{feeds:[],longest:0,naps:0,napMins:0};
+      if(m>0&&m<16*60){ if(/night/i.test(open.detail||"")) od.longest=Math.max(od.longest,m); else {od.naps++;od.napMins+=m} }
+      open=null;
+    }
+    if(e.type==="feed"){const h=new Date(e.t).getHours()+new Date(e.t).getMinutes()/60; if(h>=20.5||h<5) d.feeds.push(new Date(e.t));}
+  });
+  return out;
+}
 function viewHistory(){
   const days={}; entries.forEach(e=>{(days[dayKey(e.t)]=days[dayKey(e.t)]||[]).push(e)});
-  const keys=Object.keys(days).sort().reverse().slice(0,14);
-  if(!keys.length) return `${statusBanner()}<div class="card"><p class="muted">No entries yet. Logs show up here, and come to Claude once logging is set up.</p></div>`;
-  return statusBanner()+keys.map(k=>{
-    const list=days[k]; const nw=list.filter(e=>e.type==="nightwake").length; const nf=list.filter(e=>{const h=new Date(e.t).getHours();return e.type==="feed"&&(h<6||h>=20)}).length;
-    const d=new Date(k+"T12:00");
-    return `<div class="card"><div class="dayhead">${d.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}</div>
-    <p class="small muted">${nw} night wake${nw===1?"":"s"} · ${nf} night feed${nf===1?"":"s"}</p>${entryList(list.slice().reverse(),true)}</div>`;
-  }).join("");
+  const all=Object.keys(days).sort().reverse();
+  if(!all.length) return `${statusBanner()}<div class="card"><p class="muted">No entries yet. Logs show up here, and come to Claude once logging is set up.</p></div>`;
+  const ns=nightSummary(), keys=all.slice(0,histDays);
+  const dl=k=>new Date(k+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+  const glance=all.slice(0,21).map(k=>{const n=ns[k]||{feeds:[],longest:0};const w=Math.min(100,n.longest/480*100);
+    return `<div class="row"><div class="t" style="flex-basis:92px;font-weight:500">${dl(k)}</div><div class="d"><div style="background:var(--line);border-radius:6px;height:12px;overflow:hidden"><div style="width:${w}%;height:100%;background:var(--night)"></div></div><small>${n.longest?"Longest stretch "+dur(n.longest):"No full night logged"} · ${n.feeds.length} night feed${n.feeds.length===1?"":"s"}${n.feeds.length?" ("+n.feeds.map(fmt).join(", ")+")":""}</small></div></div>`}).join("");
+  return statusBanner()+`<div class="card"><h2>Nights at a glance</h2><p class="small muted">Bar = longest night sleep logged, full width is 8 hours. Night feeds count from 8:30 pm to 5 am. Older nights came from Huckleberry, and gaps usually mean nobody logged, not that he slept.</p>${glance}</div>`+keys.map(k=>{
+    const list=days[k], n=ns[k]||{feeds:[],longest:0,naps:0,napMins:0};
+    return `<div class="card"><div class="dayhead">${new Date(k+"T12:00").toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}</div>
+    <p class="small muted">${n.feeds.length} night feed${n.feeds.length===1?"":"s"} · ${n.naps} nap${n.naps===1?"":"s"}${n.naps?", "+dur(n.napMins):""}</p>${entryList(list.slice().reverse(),true)}</div>`;
+  }).join("")+(all.length>histDays?`<div class="actions"><button id="moreDays">Show 14 more days</button></div>`:"");
 }
 function describe(e){
   const map={sleep:"😴 Asleep",wake:"☀️ Awake",feed:"🍼 Milk feed",solids:"🥣 Solids",nightwake:"🌙 Night wake",note:"💬 Note",rating:"⭐ Day rated"};
-  return `<strong>${map[e.type]||esc(e.type)}</strong>${e.detail?" · "+esc(e.detail):""}${e.note?`<div class="small">${esc(e.note)}</div>`:""}<div class="small muted">${e.who?esc(e.who)+" · ":""}${e.synced?"sent":"saved on this phone"}</div>`;
+  return `<strong>${map[e.type]||esc(e.type)}</strong>${e.detail?" · "+esc(e.detail):""}${e.note?`<div class="small">${esc(e.note)}</div>`:""}<div class="small muted">${e.who&&e.who!=="Huckleberry"?esc(e.who)+" · ":""}${e.who==="Huckleberry"?"from Huckleberry":e.synced?"sent":"saved on this phone"}</div>`;
 }
-function entryList(list,del){return list.map(e=>`<div class="entry"><div class="t">${fmt(e.t)}</div><div class="d">${describe(e)}</div>${del?`<button class="x" data-del="${e.id}" aria-label="Remove">×</button>`:""}</div>`).join("")}
+function entryList(list,del){return list.map(e=>`<div class="entry"><div class="t">${fmt(e.t)}</div><div class="d">${describe(e)}</div>${del&&e.who!=="Huckleberry"?`<button class="x" data-del="${esc(e.id)}" aria-label="Remove">×</button>`:""}</div>`).join("")}
 
 function viewPlan(){
   return `<div class="card"><h2>Why this plan</h2>
@@ -396,6 +415,7 @@ document.addEventListener("click",ev=>{
   if(t.classList.contains("chip")){const g=t.parentElement;if(g.dataset.multi!=="1")g.querySelectorAll(".chip").forEach(c=>c!==t&&c.classList.remove("on"));t.classList.toggle("on");return}
   if(t.id==="openSettings"||t.hasAttribute("data-settings")){ev.preventDefault();openSettings();return}
   if(t.id==="s_save"){cfg.url=$("#s_url").value.trim();cfg.key=$("#s_key").value.trim();const v=chipValues();if(v.who)cfg.who=v.who;save(LS.cfg,cfg);closeSheet();toast("Saved");sync();pullRecent();render();return}
+  if(t.id==="moreDays"){histDays+=14;render();return}
   if(t.id==="s_export"){ev.preventDefault();const b=new Blob([JSON.stringify(entries,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="theodore-log.json";a.click();return}
 });
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
