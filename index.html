@@ -107,7 +107,7 @@ const PLAN = {
     {at:"17:00", kind:"solids",  title:"Optional second solids", note:"Only if he's into it. Skip on busy days."},
     {at:"18:15", kind:"routine", title:"Start bedtime routine", note:"Same order every night so he learns the cue."},
     {at:"18:30", kind:"feed",    title:"Bedtime feed (Lois)", note:"Full feed BEFORE bath and book, while he's still awake enough to eat well. Lights low, no screens."},
-    {at:"18:50", kind:"routine", title:"Bath (or wipe-down), sleep sack, book, song", note:""},
+    {at:"18:50", kind:"routine", title:"Bath (or wipe-down), sleep sack, book, song", note:"", bath:true},
     {at:"19:10", kind:"sleep",   title:"In the crib for the night", note:"Drowsy but awake if we can. Bedtime moves earlier (as early as 6:45) on days the naps were short."},
     {at:"00:00", kind:"night",   title:"Night: one planned feed (Lois)", note:"Sam soothes first before midnight. Lois feeds after midnight, or once it's been about 4+ hours since he ate. The later the feed, the better. See the Night tab."}
   ],
@@ -125,10 +125,12 @@ const PLAN = {
     {at:"17:00", kind:"solids",  title:"Optional second solids", note:"Skip it if the day was busy."},
     {at:"18:00", kind:"routine", title:"Start bedtime routine", note:"Sundays usually mean shorter naps, so bedtime comes about 15 minutes early."},
     {at:"18:15", kind:"feed",    title:"Bedtime feed (Lois)", note:"Full feed before bath and book."},
-    {at:"18:35", kind:"routine", title:"Bath (or wipe-down), sleep sack, book, song", note:""},
+    {at:"18:35", kind:"routine", title:"Bath (or wipe-down), sleep sack, book, song", note:"", bath:true},
     {at:"18:55", kind:"sleep",   title:"Down for the night", note:"If the naps fell apart, 6:45 is fine."},
     {at:"00:00", kind:"night",   title:"Night: one planned feed (Lois)", note:"Same as every night."}
   ],
+  // Soap and shampoo nights (0 = Sunday). Other nights are plain water.
+  soapDays:[2,4,6],
   // wake windows (minutes) for the "next sleep" helper: before nap1, nap2, nap3, bedtime
   windows:[120,135,135,135],
   napTargets:[60,75,35]
@@ -230,7 +232,10 @@ let tab="today";
 const TAG={sleep:"Sleep",feed:"Feed",solids:"Solids",routine:"Routine",night:"Night"};
 
 function dayBlocks(){return new Date().getDay()===0?PLAN.sunday:PLAN.blocks}
-function blockRows(B,idx){return B.map((b,i)=>`<div class="row ${i===idx?"now":i<idx?"past":""}"><div class="t">${b.kind==="night"?"Night":fmtHM(b.at)}</div><div class="d"><span class="tag ${b.kind==="night"?"sleep":b.kind}">${TAG[b.kind]}</span>${esc(b.title)}${b.note?`<small>${esc(b.note)}</small>`:""}</div></div>`).join("")}
+function bathNote(today){const names=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];const days=PLAN.soapDays.map(d=>names[d]).join(", ");
+  if(!today) return "Soap and shampoo on "+days+". Plain water the other nights.";
+  return PLAN.soapDays.includes(new Date().getDay())?"Soap and shampoo tonight.":"Plain water tonight. Soap and shampoo on "+days+".";}
+function blockRows(B,idx,today){B=B.map(b=>b.bath?Object.assign({},b,{note:bathNote(today)}):b);return B.map((b,i)=>`<div class="row ${i===idx?"now":i<idx?"past":""}"><div class="t">${b.kind==="night"?"Night":fmtHM(b.at)}</div><div class="d"><span class="tag ${b.kind==="night"?"sleep":b.kind}">${TAG[b.kind]}</span>${esc(b.title)}${b.note?`<small>${esc(b.note)}</small>`:""}</div></div>`).join("")}
 function viewToday(){
   const nm=nowMins(), B=dayBlocks(), isSun=B===PLAN.sunday;
   let idx=-1; B.forEach((b,i)=>{if(b.kind!=="night"&&minsOf(b.at)<=nm)idx=i});
@@ -259,6 +264,7 @@ function viewToday(){
   <div class="card next">
     <div class="muted small">${atNight?"Overnight · next up":"Up next"} · ${fmtHM(nextB.at)}</div>
     <div class="big">${esc(nextB.title)}</div>
+    ${nextB.bath?`<p class="small">${bathNote(true)}</p>`:""}
     ${nextSleep}
     <p class="small muted">${lf&&(Date.now()-lf)/60000<=360?"Last fed "+fmt(lf)+" ("+dur((Date.now()-lf)/60000)+" ago)":lf?"No milk feed logged since "+fmt(lf):"No milk feeds logged yet"}${naps.length?" · "+naps.length+" nap"+(naps.length>1?"s":"")+", "+dur(napMins)+" total":""}</p>
     <div class="grid2" style="margin-top:10px">${quickButtons(true)}</div>
@@ -267,7 +273,7 @@ function viewToday(){
   <div class="card">
     <h2>${isSun?"Sunday plan":"Target day"}</h2>
     <p class="small muted">${isSun?"Church is 10:00 to 11:00. Today is about getting through it calmly, not hitting every time. A messy Sunday is fine; Monday goes back to normal.":"Built around a 7:00 wake. If he wakes earlier or later, shift by the same amount, and trust the \"Up next\" times above, which follow what we log."}</p>
-    ${blockRows(B,idx)}
+    ${blockRows(B,idx,true)}
   </div>
   ${feedbackCard(false)}`;
 }
