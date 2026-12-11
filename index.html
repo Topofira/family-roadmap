@@ -99,7 +99,7 @@ const PLAN = {
   blocks: [
     {at:"07:00", kind:"feed",    title:"Wake up + full milk feed", note:"Open the curtains, bright light, say good morning. Treat anything before 6:00 as night."},
     {at:"07:45", kind:"solids",  title:"Breakfast solids", note:"Yogurt or stage 1 oatmeal (peanut powder mixed in is great, keep offering it regularly). Milk stays the main food."},
-    {at:"09:00", kind:"sleep",   title:"Nap 1", note:"About 2 hours after waking. Aim for 45–90 min. If he wakes at 30 min, give 10 min of calm resettling in the crib before calling it."},
+    {at:"09:00", kind:"sleep",   title:"Nap 1", note:"About 2 hours after waking. Aim for 45–90 min. If he stirs at 30 min, keep holding and try 10 min of rocking or patting before calling it."},
     {at:"10:30", kind:"feed",    title:"Milk feed", note:"Full feed, ideally somewhere quiet so he actually finishes."},
     {at:"12:30", kind:"sleep",   title:"Nap 2", note:"About 2 to 2¼ hours after nap 1 ends. Same 10-minute resettle if it's short."},
     {at:"14:00", kind:"feed",    title:"Milk feed", note:""},
@@ -186,10 +186,10 @@ const todays=()=>entries.filter(e=>dayKey(e.t)===todayKey());
 
 // Derive sleep state from the latest sleep/wake entry.
 function sleepState(){
-  const s=entries.filter(e=>e.type==="sleep"||e.type==="wake");
+  const s=entries.filter(e=>(e.type==="sleep"||e.type==="wake")&&e.who!=="Huckleberry");
   const last=s[s.length-1]; return last?{asleep:last.type==="sleep",since:new Date(last.t)}:null;
 }
-function lastFeed(){const f=entries.filter(e=>e.type==="feed");return f.length?new Date(f[f.length-1].t):null}
+function lastFeed(){const f=entries.filter(e=>e.type==="feed"&&e.who!=="Huckleberry");return f.length?new Date(f[f.length-1].t):null}
 function napsToday(){
   const out=[];let start=null;
   todays().forEach(e=>{
@@ -211,15 +211,18 @@ function viewToday(){
   // Adaptive "next sleep" from today's real wake times
   const st=sleepState(), naps=napsToday();
   let nextSleep="";
-  if(st&&!st.asleep&&dayKey(st.since)===todayKey()){
+  const awakeMins=st&&!st.asleep?(Date.now()-st.since)/60000:0;
+  if(st&&!st.asleep&&dayKey(st.since)===todayKey()&&awakeMins<=240){
     const n=Math.min(naps.length,3);
     const at=new Date(st.since.getTime()+PLAN.windows[n]*60000);
     let label=n<3?("Nap "+(n+1)):"Bedtime";
     if(n<3&&at.getHours()*60+at.getMinutes()>=minsOf("18:00")) label="Bedtime (skip the nap, go a little early)";
-    nextSleep=`<p><strong>${label} around ${fmt(at)}</strong> <span class="muted">· awake since ${fmt(st.since)}</span></p>`;
+    nextSleep=`<p><strong>Awake ${dur(awakeMins)}</strong> <span class="muted">· since ${fmt(st.since)}</span></p><p><strong>${label} around ${fmt(at)}</strong></p>`;
     if(n===3) nextSleep+=`<p class="small muted">Short naps today? Bedtime can come 15–30 min earlier.</p>`;
-  } else if(st&&st.asleep&&dayKey(st.since)===todayKey()){
-    nextSleep=`<p><strong>Asleep since ${fmt(st.since)}</strong> <span class="muted">· ${dur((Date.now()-st.since)/60000)} so far</span></p>`;
+  } else if(st&&st.asleep&&dayKey(st.since)===todayKey()&&(Date.now()-st.since)/60000<=300){
+    nextSleep=`<p><strong>Asleep ${dur((Date.now()-st.since)/60000)}</strong> <span class="muted">· since ${fmt(st.since)}</span></p>`;
+  } else if(nowMins()>=300){
+    nextSleep=`<p class="small muted">Tap <strong>Woke up</strong> or <strong>Fell asleep</strong> next time and this will show how long he's been awake and when the next nap is due. If you missed it, change the time in the form.</p>`;
   }
   const lf=lastFeed();
   const napMins=naps.reduce((a,n)=>a+(n.end-n.start)/60000,0);
@@ -229,7 +232,7 @@ function viewToday(){
     <div class="muted small">${atNight?"Overnight · next up":"Up next"} · ${fmtHM(nextB.at)}</div>
     <div class="big">${esc(nextB.title)}</div>
     ${nextSleep}
-    <p class="small muted">${lf?"Last fed "+fmt(lf)+" ("+dur((Date.now()-lf)/60000)+" ago)":"No feeds logged yet today"}${naps.length?" · "+naps.length+" nap"+(naps.length>1?"s":"")+", "+dur(napMins)+" total":""}</p>
+    <p class="small muted">${lf&&(Date.now()-lf)/60000<=360?"Last fed "+fmt(lf)+" ("+dur((Date.now()-lf)/60000)+" ago)":lf?"No milk feed logged since "+fmt(lf):"No milk feeds logged yet"}${naps.length?" · "+naps.length+" nap"+(naps.length>1?"s":"")+", "+dur(napMins)+" total":""}</p>
     <div class="grid2" style="margin-top:10px">${quickButtons(true)}</div>
   </div>
   <div class="card">
@@ -341,6 +344,7 @@ function viewPlan(){
     <li><strong>Feed first, then bath and book.</strong> We'd been doing bath, book, then feed, so he was often too sleepy to eat much and fell asleep feeding. Feeding first, while he's still alert, means a fuller feed and practice falling asleep in the crib. That's the main lever for pushing the night feed later.</li>
     <li><strong>Bedtime is 7:00–7:15</strong>, earlier on short-nap days.</li>
     <li><strong>The night feed moves past midnight</strong> by soothing first earlier in the night, never by leaving him to cry.</li>
+    <li><strong>Holding him for naps is fine.</strong> Contact naps often run longer, and the nap times matter more than where he sleeps. If whoever is holding him starts to doze, put him down on his back in the crib. Later, if you want, try one crib nap a day, usually nap 1.</li>
     <li><strong>Short naps get 10 minutes</strong> of resettling before we call them done. Naps often lengthen on their own around 5–6 months.</li>
     <li><strong>Solids stay small and fun.</strong> 1–2 times a day after milk. Keep offering peanut regularly (it's in the yogurt already, nice).</li>
   </ul></div>
@@ -365,7 +369,7 @@ function chips(name,opts,multi){return `<div class="chips" data-chips="${name}" 
 function whoField(){return `<label>Who's logging</label>${chips("who",["Lois","Sam"])}`}
 
 const FORMS={
-  sleep:{title:"Fell asleep",body:()=>`<label>Kind</label>${chips("kind",[ (nowMins()>=minsOf("18:30")||nowMins()<300)?"Night":"Nap", (nowMins()>=minsOf("18:30")||nowMins()<300)?"Nap":"Night" ])}<label>Where</label>${chips("where",["Crib","Stroller / carrier","Car","Contact nap"])}`,
+  sleep:{title:"Fell asleep",body:()=>`<label>Kind</label>${chips("kind",[ (nowMins()>=minsOf("18:30")||nowMins()<300)?"Night":"Nap", (nowMins()>=minsOf("18:30")||nowMins()<300)?"Nap":"Night" ])}<label>Where</label>${chips("where",["Held","Crib","Stroller / carrier","Car"])}`,
     build:v=>({type:"sleep",detail:[v.kind||"",v.where||""].filter(Boolean).join(", ")})},
   wake:{title:"Woke up",body:()=>`<label>How did he wake?</label>${chips("mood",["Happy","Fussy","Crying"])}`,build:v=>({type:"wake",detail:v.mood||""})},
   feed:{title:"Milk feed",body:()=>`<label>How much?</label>${chips("amt",["Full feed","Partial","Snack / sleepy"])}<label>Ounces, if bottle (optional)</label><input id="f_oz" inputmode="decimal" placeholder="e.g. 5">`,
@@ -385,7 +389,7 @@ function openLog(kind){
   const f=FORMS[kind];
   openSheet(`<h2 style="margin:0 0 6px">${f.title}</h2>${f.body()}<label>When</label><input type="datetime-local" id="f_time" value="${localInput(new Date())}">${whoField()}${kind==="note"||kind==="rating"||kind==="feedback"?"":'<label>Note (optional)</label><input id="f_extra" placeholder="Anything worth knowing">'}<div class="actions"><button data-close>Cancel</button><button class="go" data-save="${kind}">Save</button></div>`);
   const w=$('[data-chips="who"]'); if(cfg.who) w.querySelector(`[data-v="${cfg.who}"]`)?.classList.add("on");
-  if(kind==="sleep") $('[data-chips="kind"] .chip').classList.add("on");
+  if(kind==="sleep"){ $('[data-chips="kind"] .chip').classList.add("on"); $('[data-chips="where"] .chip').classList.add("on"); }
 }
 function chipValues(){const v={};document.querySelectorAll("#panel [data-chips]").forEach(g=>{const on=[...g.querySelectorAll(".chip.on")].map(c=>c.dataset.v);v[g.dataset.chips]=on.join(", ")});return v}
 function saveLog(kind){
