@@ -1,5 +1,5 @@
 const fs=require('fs');
-const p='index.html';
+const p='roadmap.html';
 let s=fs.readFileSync(p,'utf8');
 if(s.includes('const mediaGuide=')){console.log('Media Guide already installed');process.exit(0)}
 s=s.replaceAll('Draft 0.7','Draft 0.8').replaceAll('DRAFT 0.7','DRAFT 0.8');

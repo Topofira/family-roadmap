@@ -1,5 +1,5 @@
 const fs=require('fs');
-const p='index.html';
+const p='roadmap.html';
 let s=fs.readFileSync(p,'utf8');
 s=s.replace('<title>Family Development Roadmap — Draft 0.1</title>','<title>Family Development Roadmap — Draft 0.7</title>');
 s=s.replace('<span class="pill">DRAFT 0.1</span>','<span class="pill">DRAFT 0.7</span>');
