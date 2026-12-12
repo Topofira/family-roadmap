@@ -98,17 +98,18 @@ const PLAN = {
   wake: "07:00",
   blocks: [
     {at:"07:00", kind:"feed",    title:"Wake up + full milk feed", note:"Open the curtains, bright light, say good morning. Treat anything before 6:00 as night."},
-    {at:"07:45", kind:"solids",  title:"Breakfast solids", note:"Yogurt or stage 1 oatmeal (peanut powder mixed in is great, keep offering it regularly). Milk stays the main food."},
-    {at:"09:00", kind:"sleep",   title:"Nap 1", note:"About 2 hours after waking. Aim for 45–90 min. If he stirs at 30 min, keep holding and try 10 min of rocking or patting before calling it."},
+    {at:"07:45", kind:"solids",  title:"Breakfast solids", note:"After the morning milk feed. Yogurt or stage 1 oatmeal, with peanut powder mixed in regularly."},
+    {at:"09:15", kind:"sleep",   title:"Nap 1 (around 9:00–9:30)", nap:0, note:"About 2¼ hours after he wakes. Go earlier if he's rubbing his eyes or fussing, later if he's still happy. Aim for 45–90 min. If he stirs at 30 min, keep holding and try 10 min of rocking or patting before calling it."},
     {at:"10:30", kind:"feed",    title:"Milk feed", note:"Full feed, ideally somewhere quiet so he actually finishes."},
-    {at:"12:30", kind:"sleep",   title:"Nap 2", note:"About 2 to 2¼ hours after nap 1 ends. Same 10-minute resettle if it's short."},
+    {at:"11:00", kind:"solids",  title:"Lunch solids", note:"A few spoonfuls after the milk feed. Try a veggie or fruit puree alongside the yogurt or oatmeal."},
+    {at:"12:30", kind:"sleep",   title:"Nap 2", nap:1, note:"About 2¼ hours after nap 1 ends, so a later nap 1 means a later nap 2. The time above follows what you log. Same 10-minute resettle if it's short."},
     {at:"14:00", kind:"feed",    title:"Milk feed", note:""},
-    {at:"16:00", kind:"sleep",   title:"Nap 3 (short catnap)", note:"30–45 min is plenty. Stroller or carrier is fine. Have him up by 5:00 so bedtime works."},
-    {at:"17:00", kind:"solids",  title:"Optional second solids", note:"Only if he's into it. Skip on busy days."},
+    {at:"16:00", kind:"sleep",   title:"Nap 3 (short catnap)", nap:2, note:"About 2¼ hours after nap 2 ends. 30–45 min is plenty, and the stroller or carrier is fine. Have him up by about 4:45 so bedtime works."},
+    {at:"17:00", kind:"solids",  title:"Dinner solids", note:"Third small meal. Milk is still most of his food at this age, so small amounts are fine."},
     {at:"18:15", kind:"routine", title:"Start bedtime routine", note:"Same order every night so he learns the cue."},
     {at:"18:30", kind:"feed",    title:"Bedtime feed (Lois)", note:"Full feed BEFORE bath and book, while he's still awake enough to eat well. Lights low, no screens."},
     {at:"18:50", kind:"routine", title:"Bath (or wipe-down), sleep sack, book, song", note:"", bath:true},
-    {at:"19:10", kind:"sleep",   title:"In the crib for the night", note:"Drowsy but awake if we can. Bedtime moves earlier (as early as 6:45) on days the naps were short."},
+    {at:"19:10", kind:"sleep",   title:"In the crib for the night", note:"About 2½ hours after the catnap ends. If he's fussy, a short top-up feed (breast or bottle) right before sleep is fine, and that's what settled him on Dec 11. Bedtime moves earlier (as early as 6:45) on days the naps were short."},
     {at:"00:00", kind:"night",   title:"Night: one planned feed (Lois)", note:"Sam soothes first before midnight. Lois feeds after midnight, or once it's been about 4+ hours since he ate. The later the feed, the better. See the Night tab."}
   ],
   // Sundays: church is 10:00 to 11:00 am (Planning Center). Leave room for the drive.
@@ -119,10 +120,11 @@ const PLAN = {
     {at:"09:30", kind:"routine", title:"Get ready and head out", note:"Diaper bag: change of clothes, a feeding cover or bottle, a toy."},
     {at:"10:00", kind:"routine", title:"Church (10:00–11:00)", note:"Arms or carrier. If he gets drowsy, let him sleep on you; a held nap at church counts. Step out if he fusses, that's normal at this age."},
     {at:"10:45", kind:"feed",    title:"Milk feed", note:"Late in the service or right after, wherever is quiet. A smaller feed is fine; offer more at home."},
-    {at:"12:00", kind:"sleep",   title:"Nap 2", note:"In the car home or at home, held. If he slept at church, push this to about 2 hours after he woke."},
+    {at:"12:00", kind:"sleep",   title:"Nap 2", nap:1, note:"In the car home or at home, held. If he slept at church, push this to about 2 hours after he woke."},
+    {at:"13:15", kind:"solids",  title:"Lunch solids", note:"A few spoonfuls once you're home and he's up from nap 2."},
     {at:"14:00", kind:"feed",    title:"Milk feed", note:"Back to the normal day from here."},
-    {at:"15:45", kind:"sleep",   title:"Nap 3 (short catnap)", note:"30–45 min. Have him up by 4:45."},
-    {at:"17:00", kind:"solids",  title:"Optional second solids", note:"Skip it if the day was busy."},
+    {at:"15:45", kind:"sleep",   title:"Nap 3 (short catnap)", nap:2, note:"30–45 min. Have him up by 4:45."},
+    {at:"17:00", kind:"solids",  title:"Dinner solids", note:"Keep it small if the day was busy."},
     {at:"18:00", kind:"routine", title:"Start bedtime routine", note:"Sundays usually mean shorter naps, so bedtime comes about 15 minutes early."},
     {at:"18:15", kind:"feed",    title:"Bedtime feed (Lois)", note:"Full feed before bath and book."},
     {at:"18:35", kind:"routine", title:"Bath (or wipe-down), sleep sack, book, song", note:"", bath:true},
@@ -132,7 +134,7 @@ const PLAN = {
   // Soap and shampoo nights (0 = Sunday). Other nights are plain water.
   soapDays:[2,4,6],
   // wake windows (minutes) for the "next sleep" helper: before nap1, nap2, nap3, bedtime
-  windows:[120,135,135,135],
+  windows:[135,135,135,150],
   napTargets:[60,75,35]
 };
 
@@ -235,7 +237,14 @@ function dayBlocks(){return new Date().getDay()===0?PLAN.sunday:PLAN.blocks}
 function bathNote(today){const names=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];const days=PLAN.soapDays.map(d=>names[d]).join(", ");
   if(!today) return "Soap and shampoo on "+days+". Plain water the other nights.";
   return PLAN.soapDays.includes(new Date().getDay())?"Soap and shampoo tonight.":"Plain water tonight. Soap and shampoo on "+days+".";}
-function blockRows(B,idx,today){B=B.map(b=>b.bath?Object.assign({},b,{note:bathNote(today)}):b);return B.map((b,i)=>`<div class="row ${i===idx?"now":i<idx?"past":""}"><div class="t">${b.kind==="night"?"Night":fmtHM(b.at)}</div><div class="d"><span class="tag ${b.kind==="night"?"sleep":b.kind}">${TAG[b.kind]}</span>${esc(b.title)}${b.note?`<small>${esc(b.note)}</small>`:""}</div></div>`).join("")}
+function projectNaps(){
+  // From his last logged wake today, chain wake windows and typical nap lengths to estimate the rest of today's naps.
+  const st=sleepState(); if(!st||st.asleep||dayKey(st.since)!==todayKey()||(Date.now()-st.since)/60000>240) return {};
+  let n=Math.min(napsToday().length,3), t=st.since.getTime(); const out={};
+  for(;n<3;n++){const at=t+PLAN.windows[n]*60000; out[n]=new Date(at); t=at+PLAN.napTargets[n]*60000;}
+  return out;
+}
+function blockRows(B,idx,today){B=B.map(b=>b.bath?Object.assign({},b,{note:bathNote(today)}):b);const pr=today?projectNaps():{};return B.map((b,i)=>`<div class="row ${i===idx?"now":i<idx?"past":""}"><div class="t">${b.kind==="night"?"Night":(b.nap!=null&&pr[b.nap])?"≈"+fmt(pr[b.nap]):fmtHM(b.at)}</div><div class="d"><span class="tag ${b.kind==="night"?"sleep":b.kind}">${TAG[b.kind]}</span>${esc(b.title)}${b.note?`<small>${esc(b.note)}</small>`:""}</div></div>`).join("")}
 function viewToday(){
   const nm=nowMins(), B=dayBlocks(), isSun=B===PLAN.sunday;
   let idx=-1; B.forEach((b,i)=>{if(b.kind!=="night"&&minsOf(b.at)<=nm)idx=i});
@@ -272,7 +281,7 @@ function viewToday(){
   </div>
   <div class="card">
     <h2>${isSun?"Sunday plan":"Target day"}</h2>
-    <p class="small muted">${isSun?"Church is 10:00 to 11:00. Today is about getting through it calmly, not hitting every time. A messy Sunday is fine; Monday goes back to normal.":"Built around a 7:00 wake. If he wakes earlier or later, shift by the same amount, and trust the \"Up next\" times above, which follow what we log."}</p>
+    <p class="small muted">${isSun?"Church is 10:00 to 11:00. Today is about getting through it calmly, not hitting every time. A messy Sunday is fine; Monday goes back to normal.":"Built around a 7:00 wake. Nap times marked ≈ are worked out from when he last woke, so they move with his real day."}</p>
     ${blockRows(B,idx,true)}
   </div>
   ${feedbackCard(false)}`;
@@ -382,7 +391,8 @@ function viewPlan(){
     <li><strong>Holding him to sleep is fine for now.</strong> Getting the nap times right matters most. If whoever is holding him starts to doze, put him down on his back in the crib.</li>
     <li><strong>Working toward the crib, gently.</strong> Start with one sleep a day, bedtime or nap 1, since those go down easiest. Hold him until he's drowsy or just asleep, then lay him in the crib and keep a hand on his chest for a minute. If he wakes upset, pick him up, calm him and try once more. If that doesn't work, finish the nap held and try again tomorrow. Once that one sleep goes down in the crib most days, add the next.</li>
     <li><strong>Short naps get 10 minutes</strong> of resettling before we call them done. Naps often lengthen on their own around 5–6 months.</li>
-    <li><strong>Solids stay small and fun.</strong> 1–2 times a day after milk. Keep offering peanut regularly (it's in the yogurt already, nice).</li>
+    <li><strong>Three small solid meals a day</strong> (Lois's call): breakfast, lunch and dinner, each after a milk feed. They add calories and practice. Milk is still most of his food at 5 months, so solids alone may not end the night feed, but a well-fed day helps. Keep offering peanut regularly.</li>
+    <li><strong>Nap times follow his wake time.</strong> Nap 1 lands around 9:00–9:30 depending on when he woke and how tired he looks, and each nap after that comes about 2¼ hours after the last one ended. The Today tab works these times out from what you log.</li>
   </ul></div>
   <div class="card"><h2>How we'll adjust it</h2>
   <p>Log what happens, even roughly, and leave notes. Claude reads the log and suggests changes, one at a time, about once a week, so we can tell what's working.</p>
