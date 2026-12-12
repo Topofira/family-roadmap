@@ -347,17 +347,26 @@ function nightAdvice(since,h){
 
 let histDays=14;
 function nightSummary(){
-  // Pair each sleep with the next wake to get stretches; group by day (5am to 5am).
-  const out={}; let open=null;
+  // Group by night (a day runs 5am to 5am). Night stretches run from going down, or the last
+  // night wake, to the next night wake or the morning wake.
+  const out={}, D=k=>out[k]=out[k]||{feeds:[],longest:0,wakes:0,naps:0,napMins:0};
+  let open=null, seg=null;
   entries.forEach(e=>{
-    const k=dayKey(e.t), d=out[k]=out[k]||{feeds:[],longest:0,naps:0,napMins:0};
-    if(e.type==="sleep") open=e;
-    else if(e.type==="wake"&&open){
-      const m=(new Date(e.t)-new Date(open.t))/60000, ok=dayKey(open.t), od=out[ok]=out[ok]||{feeds:[],longest:0,naps:0,napMins:0};
-      if(m>0&&m<16*60){ if(/night/i.test(open.detail||"")) od.longest=Math.max(od.longest,m); else {od.naps++;od.napMins+=m} }
-      open=null;
+    const t=new Date(e.t), d=D(dayKey(e.t));
+    if(e.type==="sleep"){open=e; seg=t; return}
+    const night=open&&/night/i.test(open.detail||""), nk=open?dayKey(open.t):null;
+    if(e.type==="nightwake"){
+      if(night&&seg){const m=(t-seg)/60000; if(m>0&&m<16*60) D(nk).longest=Math.max(D(nk).longest,m); seg=t}
+      D(night?nk:dayKey(e.t)).wakes++;
+      if(/fed/i.test(e.detail||"")) D(night?nk:dayKey(e.t)).feeds.push(t);
+      return;
     }
-    if(e.type==="feed"){const h=new Date(e.t).getHours()+new Date(e.t).getMinutes()/60; if(h>=20.5||h<5) d.feeds.push(new Date(e.t));}
+    if(e.type==="wake"&&open){
+      const m=(t-(night?seg:new Date(open.t)))/60000;
+      if(m>0&&m<16*60){ if(night) D(nk).longest=Math.max(D(nk).longest,m); else {D(nk).naps++;D(nk).napMins+=(t-new Date(open.t))/60000} }
+      open=null; seg=null; return;
+    }
+    if(e.type==="feed"){const h=t.getHours()+t.getMinutes()/60; if(h>=20.5||h<5) (night?D(nk):d).feeds.push(t);}
   });
   return out;
 }
@@ -368,11 +377,11 @@ function viewHistory(){
   const ns=nightSummary(), keys=all.slice(0,histDays);
   const dl=k=>new Date(k+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
   const glance=all.slice(0,21).map(k=>{const n=ns[k]||{feeds:[],longest:0};const w=Math.min(100,n.longest/480*100);
-    return `<div class="row"><div class="t" style="flex-basis:92px;font-weight:500">${dl(k)}</div><div class="d"><div style="background:var(--line);border-radius:6px;height:12px;overflow:hidden"><div style="width:${w}%;height:100%;background:var(--night)"></div></div><small>${n.longest?"Longest stretch "+dur(n.longest):"No full night logged"} · ${n.feeds.length} night feed${n.feeds.length===1?"":"s"}${n.feeds.length?" ("+n.feeds.map(fmt).join(", ")+")":""}</small></div></div>`}).join("");
-  return statusBanner()+`<div class="card"><h2>Nights at a glance</h2><p class="small muted">Bar = longest night sleep logged, full width is 8 hours. Night feeds count from 8:30 pm to 5 am. Older nights came from Huckleberry, and gaps usually mean nobody logged, not that he slept.</p>${glance}</div>`+keys.map(k=>{
+    return `<div class="row"><div class="t" style="flex-basis:92px;font-weight:500">${dl(k)}</div><div class="d"><div style="background:var(--line);border-radius:6px;height:12px;overflow:hidden"><div style="width:${w}%;height:100%;background:var(--night)"></div></div><small>${n.longest?"Longest stretch "+dur(n.longest):"No night sleep logged"}${n.wakes?" · "+n.wakes+" wake"+(n.wakes===1?"":"s"):""} · ${n.feeds.length} night feed${n.feeds.length===1?"":"s"}${n.feeds.length?" ("+n.feeds.map(fmt).join(", ")+")":""}</small></div></div>`}).join("");
+  return statusBanner()+`<div class="card"><h2>Nights at a glance</h2><p class="small muted">Bar = longest stretch of night sleep, full width is 8 hours, measured between going down, night wakes and the morning wake. Logging the morning wake and what settled him at each night wake (like Fed) makes this more accurate. Nights before Dec 11 came from Huckleberry.</p>${glance}</div>`+keys.map(k=>{
     const list=days[k], n=ns[k]||{feeds:[],longest:0,naps:0,napMins:0};
     return `<div class="card"><div class="dayhead">${new Date(k+"T12:00").toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}</div>
-    <p class="small muted">${n.feeds.length} night feed${n.feeds.length===1?"":"s"} · ${n.naps} nap${n.naps===1?"":"s"}${n.naps?", "+dur(n.napMins):""}</p>${entryList(list.slice().reverse(),true)}</div>`;
+    <p class="small muted">${n.wakes?n.wakes+" night wake"+(n.wakes===1?"":"s")+" · ":""}${n.feeds.length} night feed${n.feeds.length===1?"":"s"} · ${n.naps} nap${n.naps===1?"":"s"}${n.naps?", "+dur(n.napMins):""}</p>${entryList(list.slice().reverse(),true)}</div>`;
   }).join("")+(all.length>histDays?`<div class="actions"><button id="moreDays">Show 14 more days</button></div>`:"");
 }
 function describe(e){
